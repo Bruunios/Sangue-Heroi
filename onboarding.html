@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configure seu perfil — Sangue Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { primary: { DEFAULT:'#D32F2F', dark:'#B71C1C' } },
+    fontFamily: { sans:['Nunito','sans-serif'], display:['Fredoka One','cursive'] }
+  }}
+}
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="sounds.js"></script>
+<style>
+[data-lucide]{display:inline-block;vertical-align:middle}
+input:focus,select:focus{outline:none}
+@keyframes pop   { 0%{transform:scale(0)} 70%{transform:scale(1.18)} 100%{transform:scale(1)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+</style>
+</head>
+<body class="font-sans min-h-screen" style="background:linear-gradient(135deg,#B71C1C 0%,#D32F2F 55%,#EF5350 100%)">
+
+<!-- Decorative circles -->
+<div class="fixed top-0 right-0 w-80 h-80 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.13),transparent);transform:translate(35%,-35%)"></div>
+<div class="fixed bottom-0 left-0 w-64 h-64 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.07),transparent);transform:translate(-35%,35%)"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+  <a href="index.html" class="flex items-center gap-2">
+    <i data-lucide="droplets" class="w-5 h-5 text-white/90"></i>
+    <span class="font-display text-lg text-white">Sangue <span class="text-white/60">Herói</span></span>
+  </a>
+  <a href="index.html" class="text-xs font-black text-white/60 hover:text-white/90 transition-colors tracking-widest uppercase">Início</a>
+</nav>
+
+<!-- MAIN -->
+<div class="min-h-screen flex items-center justify-center px-4 py-24">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+      <!-- ═══ STEP 1 — BOAS-VINDAS ═══ -->
+      <div id="s1">
+        <div class="flex justify-center gap-2 pt-7" id="dots1"></div>
+        <div class="px-8 py-6 text-center">
+          <div class="w-20 h-20 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center mx-auto mb-5" style="animation:float 3s ease-in-out infinite">
+            <i data-lucide="droplets" class="w-10 h-10 text-primary"></i>
+          </div>
+          <h1 class="font-display text-3xl text-gray-900 mb-0.5">Olá, <span class="text-primary" id="s1Nome">Herói</span>!</h1>
+          <p class="font-display text-2xl text-gray-700 mb-3">Bem-vindo!</p>
+          <p class="text-sm font-bold text-gray-400 mb-7 leading-relaxed">Vamos configurar seu perfil de doador em apenas 3 passinhos rápidos.</p>
+
+          <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <div class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5">
+              <i data-lucide="scale" class="w-3.5 h-3.5 text-primary"></i>
+              <span class="text-xs font-black text-primary">Perfil físico</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5">
+              <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-primary"></i>
+              <span class="text-xs font-black text-primary">Condições de saúde</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5">
+              <i data-lucide="gift" class="w-3.5 h-3.5 text-primary"></i>
+              <span class="text-xs font-black text-primary">Benefícios</span>
+            </div>
+          </div>
+
+          <button onclick="goTo(2)" class="w-full flex items-center justify-center gap-2 text-white font-display text-base py-3.5 rounded-xl transition-colors"
+            style="background:#D32F2F" onmouseover="this.style.background='#B71C1C'" onmouseout="this.style.background='#D32F2F'">
+            Vamos lá! <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 2 — PERFIL FÍSICO ═══ -->
+      <div id="s2" style="display:none">
+        <div class="flex justify-center gap-2 pt-7" id="dots2"></div>
+        <div class="px-8 py-6">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+              <i data-lucide="scale" class="w-5 h-5 text-primary"></i>
+            </div>
+            <h2 class="font-display text-2xl text-gray-900">Perfil físico</h2>
+          </div>
+          <p class="text-sm font-bold text-gray-400 mb-6 leading-relaxed">Essas informações ajudam a verificar sua elegibilidade para a doação.</p>
+
+          <div class="space-y-5">
+            <!-- Peso -->
+            <div>
+              <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Peso (kg)</label>
+              <div class="relative">
+                <i data-lucide="scale" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+                <input type="number" id="peso" placeholder="Ex: 70" min="30" max="300" oninput="checkS2()"
+                  class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-sm text-gray-800 placeholder:text-gray-400 transition-colors"
+                  onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+                  onblur="this.style.borderColor='';this.style.background=''">
+              </div>
+            </div>
+
+            <!-- Tipo sanguíneo -->
+            <div>
+              <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Tipo Sanguíneo</label>
+              <div class="relative">
+                <i data-lucide="droplets" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+                <select id="tipoSang" onchange="checkS2()"
+                  class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-sm text-gray-800 transition-colors appearance-none"
+                  onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+                  onblur="this.style.borderColor='';this.style.background=''">
+                  <option value="">Não sei ainda</option>
+                  <option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option>
+                  <option>AB+</option><option>AB-</option>
+                  <option>O+</option><option>O-</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sexo biológico -->
+            <div>
+              <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Sexo Biológico</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="sexoM" onclick="setSexo('M')"
+                  class="py-3 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">
+                  ♂ Masculino
+                </button>
+                <button type="button" id="sexoF" onclick="setSexo('F')"
+                  class="py-3 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">
+                  ♀ Feminino
+                </button>
+              </div>
+            </div>
+
+            <button type="button" id="nextS2" onclick="goTo(3)" disabled
+              class="w-full flex items-center justify-center gap-2 text-white font-display text-base py-3.5 rounded-xl"
+              style="background:#D32F2F;opacity:.4;cursor:not-allowed">
+              Próximo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 3 — SAÚDE ═══ -->
+      <div id="s3" style="display:none">
+        <div class="flex justify-center gap-2 pt-7" id="dots3"></div>
+        <div class="px-8 py-6">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+              <i data-lucide="stethoscope" class="w-5 h-5 text-primary"></i>
+            </div>
+            <h2 class="font-display text-2xl text-gray-900">Condições de saúde</h2>
+          </div>
+          <p class="text-sm font-bold text-gray-400 mb-6 leading-relaxed">Responda com honestidade para garantir a segurança da doação.</p>
+
+          <div class="space-y-5">
+            <!-- Q1 -->
+            <div>
+              <p class="text-sm font-black text-gray-700 mb-2.5 leading-relaxed">Teve alguma doença infecciosa nos últimos 3 meses?</p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="q1nao" onclick="setYN('q1','nao')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Não</button>
+                <button type="button" id="q1sim" onclick="setYN('q1','sim')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Sim</button>
+              </div>
+              <div id="warn1" style="display:none" class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                <p class="text-xs font-bold text-amber-700 leading-relaxed">Pode ser necessário aguardar antes de doar. A triagem clínica avaliará seu caso no hemocentro.</p>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div>
+              <p class="text-sm font-black text-gray-700 mb-2.5 leading-relaxed">Tem tatuagem ou piercing há menos de 12 meses?</p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="q2nao" onclick="setYN('q2','nao')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Não</button>
+                <button type="button" id="q2sim" onclick="setYN('q2','sim')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Sim</button>
+              </div>
+              <div id="warn2" style="display:none" class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                <p class="text-xs font-bold text-amber-700 leading-relaxed">Tatuagens e piercings recentes podem impedir a doação por 12 meses.</p>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div>
+              <p class="text-sm font-black text-gray-700 mb-2.5 leading-relaxed">Está tomando algum medicamento atualmente?</p>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="q3nao" onclick="setYN('q3','nao')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Não</button>
+                <button type="button" id="q3sim" onclick="setYN('q3','sim')"
+                  class="py-2.5 border-2 border-gray-200 bg-gray-50 rounded-xl text-sm font-black text-gray-500 transition-all">Sim</button>
+              </div>
+              <div id="warn3" style="display:none" class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                <p class="text-xs font-bold text-amber-700 leading-relaxed">Alguns medicamentos impedem a doação. O profissional de saúde avaliará na triagem.</p>
+              </div>
+            </div>
+
+            <button type="button" id="nextS3" onclick="goTo(4)" disabled
+              class="w-full flex items-center justify-center gap-2 text-white font-display text-base py-3.5 rounded-xl"
+              style="background:#D32F2F;opacity:.4;cursor:not-allowed">
+              Próximo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 4 — BENEFÍCIOS ═══ -->
+      <div id="s4" style="display:none">
+        <div class="flex justify-center gap-2 pt-7" id="dots4"></div>
+        <div class="px-8 py-6">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+              <i data-lucide="gift" class="w-5 h-5 text-primary"></i>
+            </div>
+            <h2 class="font-display text-2xl text-gray-900">Benefícios de Doar</h2>
+          </div>
+          <p class="text-sm font-bold text-gray-400 mb-5 leading-relaxed">Ao se tornar um doador, você ganha muito além da satisfação de salvar vidas.</p>
+
+          <div class="space-y-3 mb-6">
+            <div class="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i data-lucide="stethoscope" class="w-4 h-4 text-primary"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-gray-800 mb-0.5">Check-up gratuito</p>
+                <p class="text-xs font-bold text-gray-400 leading-relaxed">A cada doação você recebe exames de pressão, hemoglobina e testes para HIV, hepatites e mais.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i data-lucide="ticket" class="w-4 h-4 text-primary"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-gray-800 mb-0.5">50% de desconto em ingressos</p>
+                <p class="text-xs font-bold text-gray-400 leading-relaxed">Doadores têm direito a meia-entrada em shows, cinemas e eventos culturais no Brasil.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i data-lucide="trophy" class="w-4 h-4 text-primary"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-gray-800 mb-0.5">Pontos & conquistas</p>
+                <p class="text-xs font-bold text-gray-400 leading-relaxed">Acumule pontos a cada doação e quiz, suba de nível e desbloqueie conquistas exclusivas.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0">
+                <i data-lucide="heart" class="w-4 h-4 text-primary"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-gray-800 mb-0.5">Salve até 4 vidas por doação</p>
+                <p class="text-xs font-bold text-gray-400 leading-relaxed">Seu sangue é fracionado em hemácias, plaquetas e plasma, ajudando até 4 pessoas.</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="goToFinal()"
+            class="w-full flex items-center justify-center gap-2 text-white font-display text-base py-3.5 rounded-xl transition-colors"
+            style="background:#D32F2F" onmouseover="this.style.background='#B71C1C'" onmouseout="this.style.background='#D32F2F'">
+            Entendido! <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 5 — CONCLUÍDO ═══ -->
+      <div id="s5" style="display:none">
+        <div class="flex justify-center gap-2 pt-7" id="dots5"></div>
+        <div class="px-8 py-8 text-center">
+          <div id="doneIcon" class="w-20 h-20 rounded-full bg-green-50 border-2 border-green-200 flex items-center justify-center mx-auto mb-5">
+            <i data-lucide="check-circle" class="w-10 h-10 text-green-500"></i>
+          </div>
+          <h2 class="font-display text-3xl text-gray-900 mb-2">Perfil criado!</h2>
+          <p class="text-sm font-bold text-gray-400 mb-7 leading-relaxed">Você está pronto para fazer sua primeira doação e começar a salvar vidas!</p>
+
+          <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <span id="pillNome" class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5 text-xs font-black text-primary"></span>
+            <span id="pillSang" class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5 text-xs font-black text-primary"></span>
+            <span id="pillPeso" class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3.5 py-1.5 text-xs font-black text-primary"></span>
+          </div>
+
+          <button type="button" onclick="finalizar()"
+            class="w-full flex items-center justify-center gap-2 text-white font-display text-base py-3.5 rounded-xl transition-colors"
+            style="background:#D32F2F" onmouseover="this.style.background='#B71C1C'" onmouseout="this.style.background='#D32F2F'">
+            <i data-lucide="home" class="w-4 h-4"></i> Ir para o início
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+  </div>
+</div>
+
+<script>
+const pendente = JSON.parse(localStorage.getItem('cadastroPendente') || 'null');
+if (!pendente) window.location.href = 'cadastro.html';
+
+const ans = { q1: null, q2: null, q3: null, sexo: null };
+const STEPS = 5;
+
+function renderDots(containerId, active) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  for (let i = 1; i <= STEPS; i++) {
+    const d = document.createElement('span');
+    d.style.cssText = `display:block;width:8px;height:8px;border-radius:50%;transition:all .3s;background:${
+      i === active ? '#D32F2F' : i < active ? '#f5a5a5' : '#e5e7eb'
+    };transform:${i === active ? 'scale(1.35)' : 'scale(1)'}`;
+    el.appendChild(d);
+  }
+}
+
+function goTo(step) {
+  sfx.click();
+  for (let i = 1; i <= STEPS; i++) document.getElementById('s' + i).style.display = 'none';
+  document.getElementById('s' + step).style.display = 'block';
+  renderDots('dots' + step, step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+document.getElementById('s1Nome').textContent = (pendente.nome || 'Herói').split(' ')[0];
+renderDots('dots1', 1);
+if (pendente.tipoSanguineo) document.getElementById('tipoSang').value = pendente.tipoSanguineo;
+
+/* ── STEP 2 ─────────────────────────── */
+function setSexo(val) {
+  sfx.select();
+  ans.sexo = val;
+  ['M', 'F'].forEach(s => {
+    const btn = document.getElementById('sexo' + s);
+    btn.removeAttribute('style');
+    if (s === val) {
+      btn.style.borderColor = '#D32F2F';
+      btn.style.background  = '#fff0f0';
+      btn.style.color       = '#B71C1C';
+    }
+  });
+  checkS2();
+}
+
+function checkS2() {
+  const peso = parseInt(document.getElementById('peso').value);
+  const ok = peso >= 30 && ans.sexo;
+  const btn = document.getElementById('nextS2');
+  btn.disabled      = !ok;
+  btn.style.opacity = ok ? '1' : '0.4';
+  btn.style.cursor  = ok ? 'pointer' : 'not-allowed';
+}
+
+/* ── STEP 3 ─────────────────────────── */
+function setYN(key, val) {
+  sfx.select();
+  ans[key] = val;
+  const num = key.slice(1);
+  ['nao', 'sim'].forEach(v => document.getElementById(key + v).removeAttribute('style'));
+  const selBtn = document.getElementById(key + val);
+  if (val === 'nao') {
+    selBtn.style.borderColor = '#22c55e';
+    selBtn.style.background  = '#f0fdf4';
+    selBtn.style.color       = '#15803d';
+  } else {
+    selBtn.style.borderColor = '#D32F2F';
+    selBtn.style.background  = '#fff0f0';
+    selBtn.style.color       = '#B71C1C';
+  }
+  document.getElementById('warn' + num).style.display = val === 'sim' ? 'flex' : 'none';
+  const ok = ans.q1 && ans.q2 && ans.q3;
+  const nextBtn = document.getElementById('nextS3');
+  nextBtn.disabled      = !ok;
+  nextBtn.style.opacity = ok ? '1' : '0.4';
+  nextBtn.style.cursor  = ok ? 'pointer' : 'not-allowed';
+}
+
+/* ── STEP 5 PREVIEW ──────────────────── */
+function goToFinal() {
+  sfx.win();
+  const peso     = document.getElementById('peso').value;
+  const tipoSang = document.getElementById('tipoSang').value;
+  const nome     = pendente.nome + (pendente.sobrenome ? ' ' + pendente.sobrenome : '');
+
+  document.getElementById('pillNome').innerHTML =
+    `<i data-lucide="user" class="w-3 h-3"></i>&nbsp;${nome}`;
+  document.getElementById('pillSang').innerHTML =
+    `<i data-lucide="droplets" class="w-3 h-3"></i>&nbsp;${tipoSang || 'Tipo não informado'}`;
+  document.getElementById('pillPeso').innerHTML =
+    `<i data-lucide="scale" class="w-3 h-3"></i>&nbsp;${peso ? peso + ' kg' : 'Não informado'}`;
+
+  goTo(5);
+
+  // Trigger pop animation after display:block
+  const icon = document.getElementById('doneIcon');
+  icon.style.animation = 'none';
+  requestAnimationFrame(() => {
+    icon.style.animation = 'pop .55s cubic-bezier(.36,.07,.19,.97)';
+  });
+
+  lucide.createIcons();
+}
+
+/* ── FINALIZAR ───────────────────────── */
+function finalizar() {
+  sfx.save();
+  const user = {
+    ...pendente,
+    tipoSanguineo:    document.getElementById('tipoSang').value || pendente.tipoSanguineo || '',
+    peso:             parseInt(document.getElementById('peso').value) || null,
+    sexo:             ans.sexo,
+    doencaInfecciosa: ans.q1,
+    tatuagemPiercing: ans.q2,
+    medicamento:      ans.q3,
+    nivel:  'Nível 1',
+    status: 'Novo Doador',
+    pontos: 0,
+    doacoes: 0,
+  };
+  localStorage.setItem('usuarioLogado', JSON.stringify(user));
+  const cadastrados = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]');
+  cadastrados.push(user);
+  localStorage.setItem('usuariosCadastrados', JSON.stringify(cadastrados));
+  localStorage.removeItem('cadastroPendente');
+  window.location.href = 'home.html';
+}
+
+lucide.createIcons();
+</script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Sangue Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { primary: { DEFAULT:'#D32F2F', dark:'#B71C1C' } },
+    fontFamily: { sans:['Nunito','sans-serif'], display:['Fredoka One','cursive'] }
+  }}
+}
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="sounds.js"></script>
+<style>
+[data-lucide]{display:inline-block;vertical-align:middle}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { font-family: 'Nunito', sans-serif; background: #f8fafc; color: #333; min-height: 100vh; }
+
+/* ── PAGE ─────────────────────────────────────── */
+.page { margin-left: 256px; min-height: 100vh; }
+@media (max-width: 1023px) {
+  .page { margin-left: 0; }
+  .screen.active { padding-bottom: 5rem; }
+}
+
+/* ── SCREEN SYSTEM ────────────────────────────── */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── SHARED: HERO BANNER (padrão perfil/mapa) ── */
+.quiz-hero {
+  background: linear-gradient(135deg, #B71C1C 0%, #D32F2F 55%, #EF5350 100%);
+  padding: 2.5rem 2rem 2.75rem;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.quiz-hero::before {
+  content: '';
+  position: absolute; top: -80px; right: -60px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.quiz-hero::after {
+  content: '';
+  position: absolute; bottom: -60px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,255,255,.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.quiz-hero-inner {
+  position: relative; z-index: 1;
+  max-width: 580px; margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════════════
+   TELA 1 — INTRO
+═══════════════════════════════════════════════ */
+#screen-intro { background: #f8fafc; }
+
+.intro-icon-wrap {
+  width: 76px; height: 76px; border-radius: 18px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.28);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.2rem;
+}
+.intro-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.8rem;
+  color: #fff;
+  line-height: 1.05;
+  margin-bottom: .45rem;
+  text-shadow: 0 2px 14px rgba(0,0,0,.18);
+}
+.intro-title em { color: #FFD700; font-style: normal; }
+.intro-sub {
+  color: rgba(255,255,255,.85);
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.intro-body {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2.5rem 1.5rem 3rem;
+  background: #f8fafc;
+}
+.intro-stats {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+.intro-stat {
+  background: #fff;
+  border: 1.5px solid #f0e6e6;
+  border-radius: 16px;
+  padding: 1.1rem 1.5rem;
+  min-width: 100px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.intro-stat-val {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem; color: #D32F2F;
+  display: block; line-height: 1;
+}
+.intro-stat-lbl {
+  font-size: .68rem; font-weight: 800;
+  color: #999;
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-top: .35rem;
+}
+.btn-iniciar {
+  background: linear-gradient(135deg, #D32F2F, #B71C1C);
+  color: #fff;
+  border: none; border-radius: 14px;
+  padding: 1rem 3.5rem;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 20px rgba(211,47,47,.38);
+  letter-spacing: .3px;
+}
+.btn-iniciar:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(211,47,47,.42); }
+.btn-iniciar:active { transform: scale(.97); }
+.btn-iniciar:disabled {
+  cursor: not-allowed; opacity: .65;
+  background: #e0e0e0;
+  color: #aaa; transform: none !important; box-shadow: none;
+}
+.lock-notice {
+  margin-top: .9rem;
+  color: #999;
+  font-size: .85rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+/* ═══════════════════════════════════════════════
+   TELA 2 — QUIZ
+═══════════════════════════════════════════════ */
+#screen-quiz { background: #f8fafc; align-items: stretch; }
+
+.quiz-header {
+  background: linear-gradient(135deg, #B71C1C, #D32F2F);
+  padding: .9rem 1.5rem 1.1rem;
+  position: sticky; top: 0; z-index: 10;
+}
+.quiz-header-inner {
+  max-width: 680px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: .5rem;
+}
+.q-label { color: rgba(255,255,255,.85); font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
+.q-score-live { font-family: 'Fredoka One', cursive; color: #FFD700; font-size: 1.05rem; display:flex; align-items:center; gap:.35rem; }
+.progress-track {
+  max-width: 680px; margin: 0 auto;
+  background: rgba(255,255,255,.22);
+  border-radius: 50px; height: 9px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFD700, #FFAB00);
+  border-radius: 50px;
+  transition: width .45s cubic-bezier(.4,0,.2,1);
+}
+
+.quiz-body {
+  flex: 1;
+  max-width: 680px; width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex; flex-direction: column; gap: 1.5rem;
+}
+.q-header { display: flex; align-items: flex-start; gap: 1rem; }
+.q-badge {
+  width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #B71C1C, #D32F2F);
+  color: #fff; font-family: 'Fredoka One', cursive; font-size: 1.7rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(211,47,47,.3);
+}
+.q-meta { flex: 1; padding-top: .1rem; }
+.q-counter { font-size: .75rem; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .35rem; }
+.q-text { font-family: 'Fredoka One', cursive; font-size: 1.35rem; color: #1a1a1a; line-height: 1.3; }
+
+.options-list { display: flex; flex-direction: column; gap: .8rem; }
+.option-btn {
+  width: 100%; background: #fff;
+  border: 2px solid #e8e8e8; border-radius: 16px;
+  padding: 1rem 1.25rem;
+  font-family: 'Nunito', sans-serif; font-size: .96rem; font-weight: 700;
+  color: #333; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: .85rem;
+  transition: border-color .18s, background .18s, color .18s, transform .15s;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.option-btn:hover:not(:disabled) {
+  border-color: #D32F2F; background: #fff5f5;
+  transform: translateX(3px);
+}
+.option-btn.selected { background: #fff5f5; border-color: #D32F2F; color: #B71C1C; transform: translateX(3px); }
+.option-btn.correct  { background: #E8F5E9; border-color: #66BB6A; color: #2E7D32; }
+.option-btn.wrong    { background: #FFEBEE; border-color: #EF5350; color: #C62828; opacity: .88; }
+.option-btn:disabled { cursor: default; transform: none !important; }
+.opt-letter {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #f0f0f0; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .78rem; font-weight: 900; transition: background .18s, color .18s;
+}
+.option-btn.selected .opt-letter { background: #D32F2F; color: #fff; }
+.option-btn.correct  .opt-letter { background: #2E7D32; color: #fff; }
+.option-btn.wrong    .opt-letter { background: #EF5350; color: #fff; }
+
+.feedback-box {
+  display: none; border-radius: 16px;
+  padding: 1rem 1.25rem;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
+.feedback-box.show { display: flex; align-items: flex-start; gap: .9rem; }
+.feedback-box.acertou { background: #E8F5E9; border: 2px solid #A5D6A7; color: #2E7D32; }
+.feedback-box.errou   { background: #FFEBEE; border: 2px solid #FFCDD2; color: #C62828; }
+.fb-icon { flex-shrink: 0; margin-top: .05rem; }
+.fb-title { font-weight: 900; font-size: 1rem; margin-bottom: .25rem; }
+.fb-exp { font-size: .82rem; font-weight: 700; opacity: .85; line-height: 1.6; }
+
+.quiz-action {
+  width: 100%; border: none; border-radius: 14px;
+  padding: 1.05rem; font-family: 'Fredoka One', cursive; font-size: 1.3rem;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 18px rgba(0,0,0,.1);
+}
+.quiz-action.mode-verify { background: linear-gradient(135deg, #B71C1C, #D32F2F); color: #fff; }
+.quiz-action.mode-verify:disabled { background: #e0e0e0; color: #bbb; box-shadow: none; cursor: default; }
+.quiz-action.mode-continue { background: linear-gradient(135deg, #1B5E20, #2E7D32); color: #fff; }
+.quiz-action:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+.quiz-action:not(:disabled):active { transform: scale(.98); }
+
+/* ═══════════════════════════════════════════════
+   TELA 3 — RESULTADO
+═══════════════════════════════════════════════ */
+#screen-result { background: #f8fafc; }
+
+@keyframes pop { 0%{transform:scale(0) rotate(-10deg)} 75%{transform:scale(1.18) rotate(4deg)} 100%{transform:scale(1) rotate(0deg)} }
+
+.result-icon {
+  width: 76px; height: 76px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.18);
+  border: 2px solid rgba(255,255,255,.28);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto .85rem;
+  animation: pop .55s cubic-bezier(.36,.07,.19,.97);
+}
+.result-stars {
+  display: flex; justify-content: center; gap: .35rem;
+  margin-bottom: .6rem;
+}
+.result-title { font-family: 'Fredoka One', cursive; font-size: 2.2rem; color: #fff; margin-bottom: .2rem; text-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.result-score-big { font-family: 'Fredoka One', cursive; font-size: 3.8rem; color: #FFD700; line-height: 1; margin-bottom: .15rem; }
+.result-score-lbl { color: rgba(255,255,255,.72); font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+
+.result-body {
+  padding: 1.75rem 1.5rem 3rem;
+  max-width: 560px; width: 100%;
+  margin: 0 auto;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.result-sub { font-size: .9rem; font-weight: 700; color: #666; text-align: center; }
+.result-card {
+  background: #fff;
+  border: 1.5px solid #f0e6e6;
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+}
+.result-trio { display: flex; justify-content: center; gap: 2rem; }
+.result-item { text-align: center; }
+.result-item-val { font-family: 'Fredoka One', cursive; font-size: 2rem; color: #1a1a1a; display: block; }
+.result-item-lbl { color: #888; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
+
+.result-points-banner {
+  background: #fff8f0;
+  border: 1.5px solid #ffd0a0;
+  border-radius: 14px;
+  padding: .85rem 1.25rem;
+  color: #bf5e00;
+  font-weight: 800;
+  font-size: .9rem;
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+}
+
+.result-actions { display: flex; flex-direction: column; gap: .75rem; }
+.btn-retry {
+  background: linear-gradient(135deg, #D32F2F, #B71C1C);
+  color: #fff; border: none; border-radius: 14px;
+  padding: .95rem; font-family: 'Fredoka One', cursive; font-size: 1.2rem;
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 18px rgba(211,47,47,.32);
+}
+.btn-retry:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(211,47,47,.4); }
+.btn-retry:disabled {
+  cursor: not-allowed !important; opacity: .6;
+  background: #e0e0e0 !important;
+  color: #aaa !important; transform: none !important; box-shadow: none !important;
+}
+.btn-home {
+  background: #fff; border: 2px solid #e8e8e8;
+  color: #555; border-radius: 14px; padding: .9rem;
+  font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+  cursor: pointer; transition: all .2s;
+  text-decoration: none; display: block; text-align: center;
+}
+.btn-home:hover { border-color: #D32F2F; color: #D32F2F; }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 480px) {
+  .intro-title { font-size: 2.2rem; }
+  .quiz-body { padding: 1.25rem 1rem 2.5rem; }
+  .q-text { font-size: 1.15rem; }
+  .result-score-big { font-size: 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="hidden lg:flex w-64 fixed top-0 left-0 h-full bg-white border-r border-gray-100 flex-col z-50">
+  <div class="px-6 py-5 border-b border-gray-50">
+    <span class="font-display text-xl text-gray-900">Sangue <span class="text-primary">Herói</span></span>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+    <p class="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Menu</p>
+    <a href="home.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>Dashboard
+    </a>
+    <a href="mapa.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>Hemocentros
+    </a>
+    <a href="quiz.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm bg-red-50 text-primary">
+      <i data-lucide="brain" class="w-4 h-4 shrink-0"></i>Quiz de Saúde
+    </a>
+    <a href="perfil.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="user-circle-2" class="w-4 h-4 shrink-0"></i>Meu Perfil
+    </a>
+  </nav>
+  <div class="px-4 pb-4">
+    <div class="bg-gray-900 text-white rounded-2xl p-4 mb-3">
+      <p class="text-[10px] font-black uppercase tracking-widest opacity-50 mb-1">Próxima meta</p>
+      <p class="font-display text-base leading-snug" id="sidebarMeta">Realize sua 1ª doação</p>
+      <a href="mapa.html" class="mt-3 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-black py-2 px-3 rounded-xl transition-colors">
+        <i data-lucide="map-pin" class="w-3 h-3"></i>Ver hemocentros
+      </a>
+    </div>
+    <button onclick="fazerLogout()" class="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-red-50 hover:text-primary transition-colors">
+      <i data-lucide="log-out" class="w-4 h-4"></i>Sair
+    </button>
+  </div>
+</aside>
+
+<div class="page">
+
+  <!-- ═══ INTRO ═══ -->
+  <div class="screen active" id="screen-intro">
+    <div class="quiz-hero">
+      <div class="quiz-hero-inner">
+        <div class="intro-icon-wrap">
+          <i data-lucide="brain" class="w-10 h-10 text-white"></i>
+        </div>
+        <h1 class="intro-title">Gênio <em>Sangue</em></h1>
+        <p class="intro-sub">Teste seus conhecimentos sobre doação de sangue e ganhe pontos!</p>
+      </div>
+    </div>
+    <div class="intro-body">
+      <div class="intro-stats">
+        <div class="intro-stat">
+          <span class="intro-stat-val">10</span>
+          <span class="intro-stat-lbl">Perguntas</span>
+        </div>
+        <div class="intro-stat">
+          <span class="intro-stat-val">+10</span>
+          <span class="intro-stat-lbl">Pts / acerto</span>
+        </div>
+        <div class="intro-stat">
+          <span class="intro-stat-val">100</span>
+          <span class="intro-stat-lbl">Pts máx</span>
+        </div>
+      </div>
+      <button class="btn-iniciar" onclick="iniciarQuiz()">Iniciar Quiz</button>
+    </div>
+  </div>
+
+  <!-- ═══ QUIZ ═══ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-header-inner">
+        <span class="q-label" id="hdrLabel">Questão 1 de 10</span>
+        <span class="q-score-live">
+          <i data-lucide="award" class="w-4 h-4" style="color:#FFD700"></i>
+          <span id="liveScore">0</span> pts
+        </span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="q-header">
+        <div class="q-badge" id="qBadge">1</div>
+        <div class="q-meta">
+          <div class="q-counter" id="qCounter">Questão 1 de 10</div>
+          <div class="q-text" id="qText">Carregando...</div>
+        </div>
+      </div>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="fb-icon" id="fbIcon"></div>
+        <div class="fb-body">
+          <div class="fb-title" id="fbTitle"></div>
+          <div class="fb-exp" id="fbExp"></div>
+        </div>
+      </div>
+
+      <button class="quiz-action mode-verify" id="actionBtn" onclick="handleAction()" disabled>
+        Verificar
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTADO ═══ -->
+  <div class="screen" id="screen-result">
+    <div class="quiz-hero">
+      <div class="quiz-hero-inner">
+        <div class="result-icon" id="resEmoji"></div>
+        <div class="result-stars" id="resStars"></div>
+        <h2 class="result-title" id="resTitle">Parabéns!</h2>
+        <div class="result-score-big" id="resScore">100</div>
+        <div class="result-score-lbl">Pontos neste quiz</div>
+      </div>
+    </div>
+    <div class="result-body">
+      <p class="result-sub" id="resSub">Você é um Gênio do Sangue!</p>
+      <div class="result-card">
+        <div class="result-trio">
+          <div class="result-item">
+            <span class="result-item-val" id="resAcertos">10</span>
+            <span class="result-item-lbl">Acertos</span>
+          </div>
+          <div class="result-item">
+            <span class="result-item-val" id="resErros">0</span>
+            <span class="result-item-lbl">Erros</span>
+          </div>
+          <div class="result-item">
+            <span class="result-item-val" id="resPct">100%</span>
+            <span class="result-item-lbl">Aproveitamento</span>
+          </div>
+        </div>
+      </div>
+      <div class="result-points-banner" id="resBanner"></div>
+      <div class="result-actions">
+        <button class="btn-retry" onclick="iniciarQuiz()">Jogar Novamente</button>
+        <a href="home.html" class="btn-home">Voltar para Home</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.page -->
+
+<script>
+/* ── AUTH ─────────────────────────────────────── */
+let user;
+try { user = JSON.parse(localStorage.getItem('usuarioLogado') || sessionStorage.getItem('usuarioLogado') || 'null'); } catch { user = null; }
+if (!user) { window.location.href = 'login.html'; throw 0; }
+
+/* ── SIDEBAR META ────────────────────────────── */
+const _mt = [1,2,5,10,25,50];
+const _dq = user.doacoes || 0;
+const _nq = _mt.find(t => _dq < t) || 50;
+document.getElementById('sidebarMeta').textContent = _dq === 0 ? 'Realize sua 1ª doação' : 'Faltam ' + (_nq - _dq) + ' para o próximo nível';
+
+/* ── COOLDOWN ─────────────────────────────────── */
+const QUIZ_KEY = 'quizUltimaData_' + (user.email || 'guest');
+
+function dataHoje() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function quizBloqueadoHoje() { return localStorage.getItem(QUIZ_KEY) === dataHoje(); }
+function marcarQuizHoje()    { localStorage.setItem(QUIZ_KEY, dataHoje()); }
+
+function aplicarLockIntro() {
+  const btn = document.querySelector('.btn-iniciar');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = 'Quiz do dia concluído';
+  if (!document.querySelector('.lock-notice')) {
+    const n = document.createElement('p');
+    n.className = 'lock-notice';
+    n.textContent = 'Volte amanhã para jogar novamente!';
+    btn.insertAdjacentElement('afterend', n);
+  }
+}
+function aplicarLockResultado() {
+  const btn = document.querySelector('.btn-retry');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = 'Volte amanhã para jogar novamente!';
+  btn.onclick = null;
+}
+
+if (quizBloqueadoHoje()) aplicarLockIntro();
+
+/* ── PERGUNTAS ────────────────────────────────── */
+const QUESTIONS = [
+  { q: 'Por onde o sangue é transportado pelo corpo?', opts: ['Intestino', 'Artérias e veias', 'Nervos periféricos', 'Sistema Linfático'], correct: 1, exp: 'O sangue circula pelas artérias (saindo do coração) e pelas veias (retornando ao coração), formando um circuito fechado.' },
+  { q: 'Qual sistema cuida do transporte sanguíneo corporal?', opts: ['Sistema Nervoso', 'Sistema Digestório', 'Sistema Circulatório', 'Sistema Respiratório'], correct: 2, exp: 'O Sistema Circulatório é responsável por bombear e distribuir sangue por todo o organismo, levando oxigênio e nutrientes às células.' },
+  { q: 'Quantas vidas uma única doação de sangue pode salvar?', opts: ['1 vida', '2 vidas', '3 vidas', 'Até 4 vidas'], correct: 3, exp: 'Uma doação pode ser fracionada em hemácias, plaquetas e plasma, permitindo salvar até 4 pessoas diferentes!' },
+  { q: 'Qual é o peso mínimo exigido para realizar uma doação de sangue?', opts: ['45 kg', '50 kg', '55 kg', '60 kg'], correct: 1, exp: 'O peso mínimo é 50 kg. Isso garante que o volume de sangue doado (450 ml) seja seguro para o organismo do doador.' },
+  { q: 'Qual é a idade mínima para ser doador de sangue no Brasil?', opts: ['14 anos', '16 anos', '18 anos', '21 anos'], correct: 1, exp: 'Jovens a partir de 16 anos podem doar, mas menores de 18 anos precisam da autorização dos pais ou responsáveis legais.' },
+  { q: 'Quantas vezes por ano um homem pode realizar doações de sangue?', opts: ['2 vezes', '3 vezes', '4 vezes', '6 vezes'], correct: 2, exp: 'Homens podem doar até 4 vezes por ano, com intervalo mínimo de 60 dias entre cada doação.' },
+  { q: 'Quantas vezes por ano uma mulher pode realizar doações de sangue?', opts: ['1 vez', '2 vezes', '3 vezes', '4 vezes'], correct: 2, exp: 'Mulheres podem realizar até 3 doações por ano, respeitando o intervalo mínimo de 90 dias entre cada doação.' },
+  { q: 'Qual tipo sanguíneo é conhecido como doador universal?', opts: ['A+', 'AB+', 'O+', 'O-'], correct: 3, exp: 'O tipo O- pode ser transfundido para qualquer tipo sanguíneo em situações de emergência, por isso é chamado de doador universal.' },
+  { q: 'Quanto tempo dura aproximadamente a coleta de sangue?', opts: ['2 a 4 minutos', '8 a 10 minutos', '20 a 30 minutos', 'Cerca de 1 hora'], correct: 1, exp: 'A coleta em si leva apenas 8 a 10 minutos. O processo completo com triagem, doação e lanche de recuperação dura cerca de 1h30.' },
+  { q: 'Qual tipo sanguíneo é conhecido como receptor universal?', opts: ['O+', 'A+', 'B+', 'AB+'], correct: 3, exp: 'O tipo AB+ pode receber sangue de qualquer tipo sanguíneo, sendo chamado de receptor universal.' },
+  { q: 'Qual componente do sangue é responsável por transportar oxigênio?', opts: ['Plaquetas', 'Leucócitos', 'Hemácias', 'Plasma'], correct: 2, exp: 'As hemácias (glóbulos vermelhos) contêm hemoglobina, proteína que se liga ao oxigênio e o transporta para todos os tecidos do corpo.' },
+  { q: 'Qual é o volume aproximado de sangue coletado em uma doação?', opts: ['150 ml', '300 ml', '450 ml', '600 ml'], correct: 2, exp: 'Em cada doação são coletados cerca de 450 ml de sangue, volume que o organismo repõe rapidamente e de forma segura.' },
+  { q: 'O que é recomendado fazer logo após a doação de sangue?', opts: ['Praticar exercícios intensos para acelerar a recuperação', 'Repousar, beber bastante líquido e fazer um lanche', 'Ficar em jejum por pelo menos 4 horas', 'Tomar um analgésico preventivo'], correct: 1, exp: 'Após a doação, o recomendado é descansar por alguns minutos, tomar bastante líquido e fazer o lanche oferecido pelo hemocentro. Evite esforços físicos intensos no restante do dia.' },
+  { q: 'Qual é a idade máxima para realizar doações de sangue no Brasil?', opts: ['60 anos', '65 anos', '69 anos', '75 anos'], correct: 2, exp: 'No Brasil, o limite máximo é 69 anos. Quem começou a doar antes dos 60 anos pode continuar até os 69 anos.' },
+  { q: 'Qual componente do sangue é fundamental para a coagulação?', opts: ['Hemácias', 'Leucócitos', 'Plaquetas', 'Albumina'], correct: 2, exp: 'As plaquetas (trombócitos) são essenciais para a coagulação. Quando um vaso é lesado, elas se agrupam para estancar o sangramento.' },
+  { q: 'Qual alimento deve ser evitado nas horas anteriores à doação?', opts: ['Frutas', 'Alimentos gordurosos', 'Cereais integrais', 'Legumes cozidos'], correct: 1, exp: 'Alimentos gordurosos elevam os lipídios no sangue, o que pode comprometer a qualidade do sangue doado e inviabilizar o uso de alguns componentes.' },
+  { q: 'O que é o fator Rh do sangue?', opts: ['A cor do sangue', 'Uma proteína na superfície das hemácias', 'O pH do plasma', 'O tipo de leucócito predominante'], correct: 1, exp: 'O fator Rh é uma proteína (antígeno D) encontrada na superfície das hemácias. Quem tem essa proteína é Rh+ e quem não tem é Rh-.' },
+  { q: 'Qual é o tipo sanguíneo mais comum no Brasil?', opts: ['A+', 'B+', 'O+', 'AB+'], correct: 2, exp: 'O tipo O+ é o mais comum no Brasil, presente em cerca de 36% da população, e por isso é sempre necessário nos estoques dos hemocentros.' },
+  { q: 'Qual é o tipo sanguíneo mais raro?', opts: ['A-', 'B-', 'AB-', 'O-'], correct: 2, exp: 'O tipo AB- é o mais raro, presente em menos de 1% da população. Doadores AB- são extremamente importantes para os hemocentros.' },
+  { q: 'Qual das alternativas NÃO impede a doação de sangue?', opts: ['Febre no dia da doação', 'Ser vegetariano', 'Tatuagem feita há 1 mês', 'Uso de drogas injetáveis'], correct: 1, exp: 'Ser vegetariano ou vegano não impede a doação, desde que o doador esteja saudável e com hemoglobina dentro dos parâmetros exigidos.' },
+  { q: 'Qual é a função dos leucócitos no sangue?', opts: ['Transportar oxigênio', 'Defender o organismo de infecções', 'Realizar a coagulação', 'Nutrir as células'], correct: 1, exp: 'Os leucócitos (glóbulos brancos) são as células de defesa do organismo, combatendo vírus, bactérias e outros agentes infecciosos.' },
+  { q: 'Por que é importante estar bem hidratado antes de uma doação?', opts: ['Para aumentar a pressão arterial', 'Facilita a coleta e ajuda na recuperação do doador', 'Para aumentar o nível de hemoglobina', 'Evita a formação de coágulos na bolsa'], correct: 1, exp: 'A boa hidratação dilata as veias, facilita a punção e a coleta do sangue, além de ajudar o organismo a repor o volume doado mais rapidamente.' },
+  { q: 'Quantos litros de sangue possui aproximadamente um adulto?', opts: ['2 a 3 litros', '4 a 5 litros', '5 a 6 litros', '7 a 8 litros'], correct: 2, exp: 'Um adulto possui entre 5 e 6 litros de sangue. Os 450 ml coletados em uma doação representam menos de 10% do volume total.' },
+  { q: 'Após uma gripe, quantos dias deve-se aguardar para poder doar?', opts: ['3 dias', '7 dias', '15 dias', '30 dias'], correct: 1, exp: 'É necessário aguardar pelo menos 7 dias após a resolução completa dos sintomas de gripe ou resfriado antes de realizar a doação.' },
+  { q: 'O que é aférese na doação de sangue?', opts: ['Um tipo de anemia', 'Coleta de componentes específicos do sangue', 'Nome do processo de triagem', 'Tipo de bolsa de armazenamento'], correct: 1, exp: 'Aférese é o processo de coleta de componentes específicos (como plaquetas ou plasma) por um equipamento que devolve os demais componentes ao doador.' },
+  { q: 'Por quanto tempo as hemácias coletadas podem ser armazenadas?', opts: ['5 dias', '15 dias', '42 dias', '1 ano'], correct: 2, exp: 'As hemácias refrigeradas a 4°C têm validade de até 42 dias. Por isso os hemocentros precisam de doadores regulares para manter estoques seguros.' },
+  { q: 'O que significa ter o tipo sanguíneo "B+"?', opts: ['O sangue dessa pessoa é mais nutritivo', 'A pessoa tem antígeno B nas hemácias e fator Rh positivo', 'A letra indica o estado de saúde do doador', 'O sangue coagula mais rápido que o normal'], correct: 1, exp: 'O tipo sanguíneo indica quais antígenos estão nas hemácias. "B" significa que possui o antígeno B e "+" indica a presença do fator Rh (proteína antígeno D) na superfície das hemácias.' },
+  { q: 'Qual cuidado alimentar é importante antes de uma doação de sangue?', opts: ['Fazer jejum de 8 horas antes', 'Fazer uma refeição leve e evitar alimentos gordurosos', 'Comer uma refeição bem gordurosa para ter energia', 'Tomar suplementos de ferro no dia anterior'], correct: 1, exp: 'Antes de doar, faça uma refeição leve e evite alimentos gordurosos, que podem comprometer a qualidade do sangue. Jejum não é necessário — na verdade, ir em jejum pode dificultar a doação.' },
+  { q: 'Qual documento é necessário para realizar uma doação de sangue?', opts: ['Apenas o cartão do SUS', 'Documento de identidade com foto', 'Receita médica assinada', 'Comprovante de residência atualizado'], correct: 1, exp: 'Para fazer a doação é necessário apresentar um documento de identidade com foto, como RG, CNH ou passaporte. Alguns hemocentros também solicitam o cartão do SUS.' },
+  { q: 'Qual é a principal proteína das hemácias que carrega oxigênio?', opts: ['Albumina', 'Globulina', 'Hemoglobina', 'Fibrinogênio'], correct: 2, exp: 'A hemoglobina é a proteína presente nas hemácias que se liga ao oxigênio nos pulmões e o libera nos tecidos, sendo fundamental para a respiração celular.' },
+  { q: 'Qual situação NÃO impede a doação de sangue?', opts: ['Pressão arterial muito elevada no dia', 'Uso recente de antibióticos', 'Praticar corrida regularmente', 'Ter hepatite B ou C'], correct: 2, exp: 'Praticar exercícios físicos regularmente não impede a doação. Doadores saudáveis e ativos são bem-vindos, desde que não tenham feito exercício intenso no dia.' },
+  { q: 'Diabéticos podem ser doadores de sangue?', opts: ['Nunca podem doar', 'Podem se controlado só com dieta', 'Sempre podem, independente do tratamento', 'Só com autorização médica especial'], correct: 1, exp: 'Diabéticos controlados apenas com dieta (sem medicamentos) podem doar. Quem usa insulina ou hipoglicemiantes orais está impedido.' },
+  { q: 'O que é anemia?', opts: ['Excesso de hemácias no sangue', 'Deficiência de hemácias ou hemoglobina', 'Aumento de leucócitos', 'Excesso de plaquetas'], correct: 1, exp: 'Anemia é a condição em que há redução de hemácias ou hemoglobina, comprometendo o transporte de oxigênio. É uma das principais indicações de transfusão.' },
+  { q: 'Em quais situações o sangue é mais urgentemente necessário?', opts: ['Apenas em guerras', 'Cirurgias, acidentes e tratamentos de câncer', 'Somente para bebês prematuros', 'Apenas em pandemias'], correct: 1, exp: 'Cirurgias de grande porte, politraumatismos, tratamentos oncológicos e partos complicados são as principais situações que demandam transfusões.' },
+  { q: 'Qual das afirmações sobre a doação de sangue é VERDADEIRA?', opts: ['A doação causa dependência física', 'É possível contrair doenças ao doar', 'Todo material utilizado é descartável', 'Reduz permanentemente a imunidade'], correct: 2, exp: 'Todo o material utilizado — agulhas, bolsas, tubos — é estéril e descartável. Não há qualquer risco de contrair doenças ao fazer a doação.' },
+  { q: 'O que significa o sinal positivo (+) no tipo sanguíneo, como A+?', opts: ['O sangue é mais ácido', 'Presença do antígeno Rh na hemácia', 'Contagem elevada de glóbulos brancos', 'Nível alto de hemoglobina'], correct: 1, exp: 'O sinal + indica a presença do fator Rh (antígeno D) nas hemácias. Quem não possui esse antígeno é Rh negativo (-).' },
+  { q: 'Por que os hemocentros precisam de doadores regulares e constantes?', opts: ['Para vender o excesso de sangue para outros países', 'Porque os componentes sanguíneos têm prazo de validade limitado', 'Para fins de pesquisa científica exclusivamente', 'Porque o sangue perde a cor com o tempo'], correct: 1, exp: 'Hemácias duram até 42 dias, plaquetas apenas 5 dias e plasma congelado até 1 ano. Com esses prazos curtos, os estoques se esgotam rapidamente e a doação regular é essencial.' },
+  { q: 'Quem pode ser beneficiado por transfusão de plasma?', opts: ['Somente pacientes com anemia', 'Pacientes com queimaduras ou coagulopatias', 'Apenas recém-nascidos', 'Somente pacientes com câncer'], correct: 1, exp: 'O plasma é rico em fatores de coagulação e proteínas. É usado em queimaduras graves, hemofilia, cirurgias e distúrbios da coagulação.' },
+  { q: 'O que é triagem clínica na doação de sangue?', opts: ['Exame de urina realizado na doação', 'Entrevista e avaliação de saúde antes da coleta', 'Teste para descobrir o tipo sanguíneo', 'Processo de separação dos componentes'], correct: 1, exp: 'A triagem clínica é uma entrevista confidencial com profissional de saúde que avalia o estado do candidato para garantir a segurança do doador e do receptor.' },
+  { q: 'Em qual situação o sangue coletado pode ser descartado?', opts: ['Quando o doador tem mais de 40 anos', 'Quando algum teste laboratorial detecta infecção', 'Quando a coleta demorou mais de 15 minutos', 'Quando o tipo é AB-'], correct: 1, exp: 'Todo sangue coletado passa por testes para HIV, hepatites B e C, sífilis, doença de Chagas, entre outros. Resultado positivo leva ao descarte da bolsa.' },
+  { q: 'Por que gestantes não podem doar sangue?', opts: ['O tipo sanguíneo muda na gravidez', 'Para proteger a saúde da mãe e do bebê', 'O sangue delas é incompatível com receptores', 'Por questões religiosas'], correct: 1, exp: 'Gestantes não podem doar pois a doação poderia comprometer os níveis de ferro e hemoglobina necessários para o desenvolvimento saudável do bebê.' },
+  { q: 'Qual é o intervalo mínimo entre doações de sangue para homens?', opts: ['30 dias', '45 dias', '60 dias', '90 dias'], correct: 2, exp: 'Homens devem aguardar no mínimo 60 dias entre uma doação e outra, garantindo a reposição completa das hemácias pelo organismo.' },
+  { q: 'O que diferencia a doação de plaquetas por aférese da doação de sangue comum?', opts: ['É mais dolorosa e muito mais rápida', 'Coleta apenas as plaquetas e devolve os demais componentes ao doador', 'Exige um tipo sanguíneo especial (AB+)', 'É realizada somente em hospitais particulares'], correct: 1, exp: 'Na aférese, um equipamento filtra o sangue, separa as plaquetas (ou outro componente específico) e devolve o restante ao doador. O processo é mais longo, mas igualmente seguro.' },
+  { q: 'O que pode impedir TEMPORARIAMENTE uma doação de sangue?', opts: ['Ser daltônico', 'Estar com gripe ou resfriado', 'Usar óculos ou lentes de contato', 'Ter mais de 30 anos'], correct: 1, exp: 'Gripe, resfriado ou qualquer infecção ativa impedem a doação temporariamente. É necessário aguardar pelo menos 7 dias após a completa recuperação antes de tentar novamente.' },
+  { q: 'Quanto tempo após uma recuperação de COVID-19 pode-se doar sangue?', opts: ['Imediatamente após a cura', '10 dias sem sintomas', '3 meses após a recuperação', '6 meses após a recuperação'], correct: 1, exp: 'Após 10 dias sem sintomas e com recuperação confirmada da COVID-19, o doador já pode se candidatar à doação, sujeito à avaliação da triagem clínica.' },
+  { q: 'O que acontece com o sangue doado após a coleta?', opts: ['É usado imediatamente sem testes', 'Passa por testes laboratoriais e é fracionado', 'É congelado por 1 ano antes do uso', 'Vai diretamente para o banco de órgãos'], correct: 1, exp: 'Após a coleta, o sangue é testado para diversas infecções, tipado e separado em componentes (hemácias, plaquetas, plasma) para diferentes usos clínicos.' },
+  { q: 'Qual medicamento NÃO impede a doação de sangue?', opts: ['Antibiótico que está tomando no momento', 'Anticoagulante (ex: warfarina)', 'Antialérgico para rinite (ex: loratadina)', 'Remédio forte para acne (isotretinoína)'], correct: 2, exp: 'Antialérgicos comuns como loratadina não impedem a doação. Já antibióticos em uso, anticoagulantes e isotretinoína (Roacutan) exigem carência ou impedem definitivamente.' },
+  { q: 'Qual a cor do sangue arterial (rico em oxigênio)?', opts: ['Azul escuro', 'Vermelho escuro', 'Vermelho vivo', 'Amarelo'], correct: 2, exp: 'O sangue arterial, rico em oxigênio, é de cor vermelho vivo. O sangue venoso, com menos oxigênio, tem tom vermelho mais escuro — nunca azul.' },
+];
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+const TOTAL = 10;
+const PTS_CORRECT = 10;
+
+let curQ = 0, selOpt = null, checked = false, score = 0, acertos = 0, shuffled = [];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function iniciarQuiz() {
+  if (quizBloqueadoHoje()) { showScreen('screen-intro'); aplicarLockIntro(); return; }
+  sfx.start();
+  curQ = 0; selOpt = null; checked = false; score = 0; acertos = 0;
+  shuffled = shuffle(QUESTIONS).slice(0, TOTAL);
+  document.getElementById('liveScore').textContent = '0';
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffled[curQ];
+  selOpt = null; checked = false;
+  const pct = (curQ / TOTAL) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  const label = 'Questão ' + (curQ + 1) + ' de ' + TOTAL;
+  document.getElementById('hdrLabel').textContent = label;
+  document.getElementById('qCounter').textContent = label;
+  document.getElementById('qBadge').textContent = curQ + 1;
+  document.getElementById('qText').textContent = q.q;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.id = 'opt' + i;
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => selectOpt(i);
+    list.appendChild(btn);
+  });
+
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = 'Verificar';
+  btn.className = 'quiz-action mode-verify';
+  btn.disabled = true;
+}
+
+function selectOpt(idx) {
+  if (checked) return;
+  sfx.select();
+  selOpt = idx;
+  document.querySelectorAll('.option-btn').forEach((b, i) => b.classList.toggle('selected', i === idx));
+  document.getElementById('actionBtn').disabled = false;
+}
+
+function handleAction() {
+  if (!checked) verificar();
+  else continuar();
+}
+
+function verificar() {
+  if (selOpt === null) return;
+  checked = true;
+  const q = shuffled[curQ];
+  const correct = selOpt === q.correct;
+  if (correct) sfx.correct(); else sfx.wrong();
+
+  document.querySelectorAll('.option-btn').forEach((b, i) => {
+    b.disabled = true;
+    b.classList.remove('selected');
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === selOpt && !correct) b.classList.add('wrong');
+  });
+
+  if (correct) { score += PTS_CORRECT; acertos++; document.getElementById('liveScore').textContent = score; }
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (correct ? 'acertou' : 'errou');
+
+  const fbIcon = document.getElementById('fbIcon');
+  fbIcon.innerHTML = `<div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${correct?'rgba(46,125,50,.15)':'rgba(211,47,47,.12)'}"><i data-lucide="${correct?'check-circle-2':'x-circle'}" style="width:20px;height:20px;color:${correct?'#2E7D32':'#D32F2F'}"></i></div>`;
+
+  document.getElementById('fbTitle').textContent = correct ? 'Acertou!' : 'Errou!';
+  document.getElementById('fbExp').textContent = q.exp;
+
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = curQ < TOTAL - 1 ? 'Continuar' : 'Ver Resultado';
+  btn.className = 'quiz-action mode-continue';
+  btn.disabled = false;
+
+  lucide.createIcons();
+}
+
+function continuar() {
+  sfx.click();
+  curQ++;
+  if (curQ >= TOTAL) mostrarResultado();
+  else renderQuestion();
+}
+
+function mostrarResultado() {
+  document.getElementById('progressFill').style.width = '100%';
+  marcarQuizHoje();
+  user.pontos = (user.pontos || 0) + score;
+  localStorage.setItem('usuarioLogado', JSON.stringify(user));
+
+  const erros = TOTAL - acertos;
+  const pct = Math.round((acertos / TOTAL) * 100);
+
+  let title, sub, iconName, iconColor, iconBg, starCount;
+  if (pct === 100) {
+    title = 'Gênio do Sangue!'; sub = 'Perfeito! Você acertou todas as questões!';
+    iconName = 'trophy'; iconColor = '#FFD700'; iconBg = 'rgba(255,215,0,.22)'; starCount = 5;
+  } else if (pct >= 80) {
+    title = 'Excelente!'; sub = 'Você está por dentro do universo da doação!';
+    iconName = 'award'; iconColor = '#FFD700'; iconBg = 'rgba(255,215,0,.18)'; starCount = 4;
+  } else if (pct >= 60) {
+    title = 'Muito bem!'; sub = 'Você está quase lá. Tente de novo!';
+    iconName = 'thumbs-up'; iconColor = '#fff'; iconBg = 'rgba(255,255,255,.18)'; starCount = 3;
+  } else if (pct >= 40) {
+    title = 'Continue estudando!'; sub = 'Cada quiz te deixa mais preparado!';
+    iconName = 'star'; iconColor = '#FFB74D'; iconBg = 'rgba(255,183,77,.2)'; starCount = 2;
+  } else {
+    title = 'Bora aprender!'; sub = 'Não desista! O conhecimento salva vidas.';
+    iconName = 'book-open'; iconColor = '#fff'; iconBg = 'rgba(255,255,255,.18)'; starCount = 1;
+  }
+
+  const iconEl = document.getElementById('resEmoji');
+  iconEl.style.background = iconBg;
+  iconEl.innerHTML = `<i data-lucide="${iconName}" class="w-12 h-12" style="color:${iconColor}"></i>`;
+
+  const starsHTML = Array.from({length: 5}, (_, i) =>
+    `<i data-lucide="star" class="w-6 h-6" style="color:${i < starCount ? '#FFD700' : 'rgba(255,255,255,.2)'}"></i>`
+  ).join('');
+  document.getElementById('resStars').innerHTML = starsHTML;
+
+  document.getElementById('resTitle').textContent = title;
+  document.getElementById('resSub').textContent = sub;
+  document.getElementById('resScore').textContent = score;
+  document.getElementById('resAcertos').textContent = acertos;
+  document.getElementById('resErros').textContent = erros;
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resBanner').innerHTML =
+    `<i data-lucide="award" class="w-5 h-5" style="color:#FFD700"></i> +${score} pts adicionados! Total do perfil: <strong>${user.pontos} pts</strong>`;
+
+  showScreen('screen-result');
+  aplicarLockResultado();
+  lucide.createIcons();
+  setTimeout(() => {
+    if (pct === 100) sfx.perfect();
+    else if (pct >= 60) sfx.win();
+    else sfx.lose();
+  }, 350);
+}
+
+function fazerLogout() {
+  localStorage.removeItem('usuarioLogado');
+  sessionStorage.removeItem('usuarioLogado');
+  window.location.href = 'login.html';
+}
+
+lucide.createIcons();
+</script>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 flex">
+  <a href="home.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Dashboard</span>
+  </a>
+  <a href="mapa.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="map-pin" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Hemocentros</span>
+  </a>
+  <a href="quiz.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-primary">
+    <i data-lucide="brain" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Quiz</span>
+  </a>
+  <a href="perfil.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Perfil</span>
+  </a>
+</nav>
+<script>lucide.createIcons();</script>
+</body>
+</html>

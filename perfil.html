@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil — Sangue Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { primary: { DEFAULT:'#D32F2F', dark:'#B71C1C' } },
+    fontFamily: { sans:['Nunito','sans-serif'], display:['Fredoka One','cursive'] }
+  }}
+}
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="sounds.js"></script>
+<style>
+[data-lucide]{display:inline-block;vertical-align:middle}
+/* ── RESET & BASE ─────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --red: #D32F2F;
+  --red-dark: #B71C1C;
+  --red-light: #EF5350;
+  --red-glow: rgba(211,47,47,.13);
+  --white: #FFFFFF;
+  --cream: #FFF8F6;
+  --light: #FBF0EE;
+  --dark: #1A1A2E;
+  --text: #333;
+  --text-muted: #777;
+  --radius: 16px;
+  --radius-lg: 24px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #f8fafc;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ── PAGE WRAPPER ─────────────────────────────── */
+.page {
+  margin-left: 256px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 1023px) {
+  .page { margin-left: 0; padding-bottom: 5rem; }
+}
+
+/* ── PROFILE HERO ─────────────────────────────── */
+.profile-hero {
+  background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 55%, var(--red-light) 100%);
+  padding: 2.5rem 2rem 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; top: -80px; right: -60px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.profile-hero::after {
+  content: '';
+  position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(255,255,255,.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.profile-hero-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  position: relative;
+}
+.profile-avatar-wrap { position: relative; }
+.profile-avatar {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  border: 4px solid rgba(255,255,255,.5);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.5rem;
+  color: var(--white);
+  overflow: hidden;
+}
+.profile-avatar-edit {
+  position: absolute; bottom: 4px; right: 4px;
+  background: var(--white);
+  color: var(--red);
+  border: none;
+  border-radius: 50%;
+  width: 30px; height: 30px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  transition: transform .2s;
+}
+.profile-avatar-edit:hover { transform: scale(1.1); }
+.profile-hero h1 {
+  font-family: 'Fredoka One', cursive;
+  color: var(--white);
+  font-size: 2rem;
+  text-align: center;
+  line-height: 1.2;
+}
+.profile-hero-sub {
+  color: rgba(255,255,255,.78);
+  font-size: .9rem;
+  font-weight: 700;
+  text-align: center;
+}
+.profile-hero-pills {
+  display: flex;
+  gap: .65rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: .2rem;
+}
+.hero-pill {
+  background: rgba(255,255,255,.16);
+  border: 1.5px solid rgba(255,255,255,.28);
+  border-radius: 50px;
+  padding: .35rem 1rem;
+  color: var(--white);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .3px;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* ── TAB BAR ──────────────────────────────────── */
+.tab-bar-wrap {
+  background: var(--white);
+  box-shadow: 0 2px 12px rgba(211,47,47,.08);
+  position: sticky;
+  top: 73px;
+  z-index: 50;
+}
+.tab-bar {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+}
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 1rem .5rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: .9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+  letter-spacing: .2px;
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.tab-btn.active { color: var(--red); border-bottom-color: var(--red); }
+.tab-btn:hover:not(.active) { color: var(--text); border-bottom-color: #ddd; }
+
+/* ── CONTENT AREA ─────────────────────────────── */
+.profile-content {
+  flex: 1;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ══════════════════════════════════════════════
+   CERTIFICADOS TAB
+══════════════════════════════════════════════ */
+.cert-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.cert-count-card {
+  background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 60%, #ef5350 100%);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.5rem;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+.cert-count-card::before {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 130px; height: 130px;
+  background: rgba(255,255,255,.08);
+  border-radius: 50%;
+}
+.cert-count-card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.cert-count-label {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  opacity: .75;
+}
+.cert-count-icon {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,.18);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cert-count-num {
+  font-family: 'Fredoka One', cursive;
+  font-size: 4rem;
+  line-height: 1;
+  margin-bottom: .4rem;
+}
+.cert-count-sub {
+  font-size: .78rem;
+  font-weight: 700;
+  opacity: .72;
+  line-height: 1.5;
+}
+.cert-count-divider {
+  height: 1px;
+  background: rgba(255,255,255,.15);
+  margin: 1rem 0;
+}
+.cert-count-lives {
+  display: flex; align-items: center; gap: .5rem;
+}
+.cert-count-lives-num {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.cert-count-lives-label {
+  font-size: .72rem;
+  font-weight: 700;
+  opacity: .72;
+  line-height: 1.3;
+}
+
+/* Upload card */
+.upload-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 1.25rem;
+  border: 2px dashed #f0d0d0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  text-align: center;
+  position: relative;
+}
+.upload-card:hover { border-color: var(--red); background: #fff8f8; box-shadow: 0 4px 20px rgba(211,47,47,.08); }
+.upload-card input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.upload-icon-wrap {
+  width: 56px; height: 56px;
+  background: #fff0f0;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.upload-card:hover .upload-icon-wrap { background: #fde0e0; }
+.upload-title { font-weight: 800; font-size: .92rem; color: var(--text); }
+.upload-sub { font-size: .78rem; color: var(--text-muted); font-weight: 700; line-height: 1.5; }
+.upload-badge {
+  background: #fff0f0;
+  color: var(--red);
+  border: 1.5px solid #fcc;
+  border-radius: 50px;
+  padding: .38rem 1.1rem;
+  font-size: .78rem;
+  font-weight: 800;
+  transition: background .2s, border-color .2s;
+}
+.upload-card:hover .upload-badge { background: #fde0e0; border-color: var(--red); }
+
+/* Certificate card */
+.cert-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid #fde8e8;
+  overflow: hidden;
+  position: relative;
+}
+.cert-card-header {
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  padding: 1.1rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem;
+}
+.cert-card-header h3 { font-family: 'Fredoka One', cursive; color: var(--white); font-size: 1.1rem; }
+.cert-card-header span { color: rgba(255,255,255,.72); font-size: .78rem; font-weight: 700; }
+.cert-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .85rem 1.5rem;
+  border-bottom: 1px solid #fef0f0;
+  font-size: .9rem;
+}
+.cert-row:last-child { border-bottom: none; }
+.cert-row-label { font-weight: 700; color: var(--text-muted); }
+.cert-row-value { font-weight: 800; color: var(--text); text-align: right; }
+.cert-download-btn {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 12px;
+  padding: .85rem 1.5rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: .88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .1s;
+  margin: 1rem 1.5rem 1.5rem;
+  width: calc(100% - 3rem);
+}
+.cert-download-btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+.cert-download-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  background: #bbb !important;
+  transform: none !important;
+}
+.cert-overlay {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,.93);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-lg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: .85rem; z-index: 5; text-align: center; padding: 2rem;
+}
+.cert-overlay-icon-wrap {
+  width: 64px; height: 64px;
+  background: #f4f4f5;
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cert-overlay-title { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: #555; }
+.cert-overlay-sub { font-size: .82rem; font-weight: 700; color: #aaa; line-height: 1.7; max-width: 230px; }
+
+/* ══════════════════════════════════════════════
+   DADOS TAB
+══════════════════════════════════════════════ */
+.dados-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 24px rgba(211,47,47,.09);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.dados-card-header {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid #fef0f0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dados-card-header h3 { font-family: 'Fredoka One', cursive; color: var(--red); font-size: 1.15rem; }
+.edit-toggle-btn {
+  background: var(--red-glow);
+  color: var(--red);
+  border: none;
+  border-radius: 50px;
+  padding: .42rem 1.2rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: .82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s;
+  display: flex; align-items: center; gap: .35rem;
+}
+.edit-toggle-btn:hover { background: rgba(211,47,47,.22); }
+.dados-fields {
+  padding: 1.5rem 1.75rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.field-group label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--text-muted);
+  margin-bottom: .3rem;
+}
+.field-value {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: .55rem 0;
+  border-bottom: 1.5px solid #f0e8e8;
+}
+.field-input {
+  width: 100%;
+  background: var(--light);
+  border: 1.5px solid #e4cece;
+  border-radius: 10px;
+  padding: .58rem .9rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+  display: none;
+}
+.field-input:focus { border-color: var(--red); background: var(--white); }
+.dados-fields.editing .field-value { display: none; }
+.dados-fields.editing .field-input { display: block; }
+.dados-save-row {
+  padding: .75rem 1.75rem 1.75rem;
+  display: none;
+}
+.btn-salvar {
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  color: var(--white);
+  border: none;
+  border-radius: 50px;
+  padding: .9rem 2rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: opacity .2s;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.btn-salvar:hover { opacity: .88; }
+
+/* ══════════════════════════════════════════════
+   DÚVIDAS TAB
+══════════════════════════════════════════════ */
+.faq-list { display: flex; flex-direction: column; gap: .75rem; }
+.faq-item {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid #f3f4f6;
+  overflow: hidden;
+}
+.faq-question {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+  font-family: 'Nunito', sans-serif;
+  font-size: .92rem;
+  font-weight: 800;
+  color: #1f2937;
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  transition: background .2s;
+}
+.faq-question:hover { background: #f9fafb; }
+.faq-arrow { width: 20px; height: 20px; color: #9ca3af; flex-shrink: 0; transition: transform .25s; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+.faq-answer.open { max-height: 600px; }
+.faq-answer p {
+  padding: 0 1.5rem 1.25rem;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+/* ── UPLOAD STATES ─────────────────────────────── */
+.upload-inner {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: .7rem; width: 100%;
+  pointer-events: none;
+}
+.upload-card.analyzing { cursor: default; }
+.upload-card.analyzing > input[type="file"],
+.upload-card.success   > input[type="file"],
+.upload-card.rejected  > input[type="file"] { display: none; }
+.upload-card.success { border-color: #4caf50; background: #f1fff4; cursor: default; }
+.upload-card.rejected { border-color: #ef5350; background: #fff5f5; cursor: default; }
+.upload-spinner {
+  width: 38px; height: 38px;
+  border: 3px solid var(--red-glow);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.upload-steps { list-style: none; text-align: left; width: 100%; padding: 0 .25rem; }
+.upload-step {
+  font-size: .76rem; font-weight: 700;
+  color: var(--text-muted); padding: .18rem 0;
+  display: flex; align-items: center; gap: .4rem;
+  transition: color .3s;
+}
+.upload-step.done   { color: #2e7d32; }
+.upload-step.active { color: var(--red); }
+.ocr-pct { font-size: .7rem; font-weight: 800; margin-left: auto; color: var(--red); }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 700px) {
+  .cert-top-grid { grid-template-columns: 1fr; }
+  .dados-fields { grid-template-columns: 1fr; }
+  .tab-btn { font-size: .78rem; padding: .9rem .3rem; }
+  .profile-hero { padding: 2rem 1.25rem 3rem; }
+  .profile-content { padding: 1.5rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="hidden lg:flex w-64 fixed top-0 left-0 h-full bg-white border-r border-gray-100 flex-col z-50">
+  <div class="px-6 py-5 border-b border-gray-50">
+    <span class="font-display text-xl text-gray-900">Sangue <span class="text-primary">Herói</span></span>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+    <p class="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Menu</p>
+    <a href="home.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>Dashboard
+    </a>
+    <a href="mapa.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>Hemocentros
+    </a>
+    <a href="quiz.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-800 transition-colors">
+      <i data-lucide="brain" class="w-4 h-4 shrink-0"></i>Quiz de Saúde
+    </a>
+    <a href="perfil.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm bg-red-50 text-primary">
+      <i data-lucide="user-circle-2" class="w-4 h-4 shrink-0"></i>Meu Perfil
+    </a>
+  </nav>
+  <div class="px-4 pb-4">
+    <div class="bg-gray-900 text-white rounded-2xl p-4 mb-3">
+      <p class="text-[10px] font-black uppercase tracking-widest opacity-50 mb-1">Próxima meta</p>
+      <p class="font-display text-base leading-snug" id="sidebarMeta">Realize sua 1ª doação</p>
+      <a href="mapa.html" class="mt-3 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-black py-2 px-3 rounded-xl transition-colors">
+        <i data-lucide="map-pin" class="w-3 h-3"></i>Ver hemocentros
+      </a>
+    </div>
+    <button onclick="fazerLogout()" class="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl font-bold text-sm text-gray-500 hover:bg-red-50 hover:text-primary transition-colors">
+      <i data-lucide="log-out" class="w-4 h-4"></i>Sair
+    </button>
+  </div>
+</aside>
+
+<div class="page">
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-gray-100 px-6 py-3.5 flex items-center justify-between">
+    <div>
+      <h1 class="font-display text-xl text-gray-900">Meu Perfil</h1>
+      <p class="text-xs font-bold text-gray-400" id="headerSub">Carregando...</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-primary text-white font-display text-sm flex items-center justify-center overflow-hidden" id="headerAvatar" style="background-size:cover;background-position:center">?</div>
+    </div>
+  </header>
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="profile-hero-inner">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profileAvatar">M</div>
+        <input type="file" id="fotoInput" accept="image/*" style="display:none" onchange="handleFotoChange(this)">
+        <button class="profile-avatar-edit" title="Trocar foto" onclick="document.getElementById('fotoInput').click()">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <h1 id="profileName">Usuário</h1>
+      <p class="profile-hero-sub" id="profileStatus">Doador Ativo</p>
+      <div class="profile-hero-pills">
+        <span class="hero-pill"><i data-lucide="shield" class="w-3 h-3"></i><span id="profileLevel">Nível 1</span></span>
+        <span class="hero-pill"><i data-lucide="star" class="w-3 h-3"></i><span id="profilePontos">0 pontos</span></span>
+        <span class="hero-pill"><i data-lucide="droplets" class="w-3 h-3"></i><span id="profileDoacoes">0 doações</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar-wrap">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('certificados', this)">
+        <i data-lucide="award" class="w-4 h-4"></i>Certificados
+      </button>
+      <button class="tab-btn" onclick="switchTab('dados', this)">
+        <i data-lucide="user" class="w-4 h-4"></i>Meus Dados
+      </button>
+      <button class="tab-btn" onclick="switchTab('duvidas', this)">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>Dúvidas
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="profile-content">
+
+    <!-- CERTIFICADOS -->
+    <div class="tab-panel active" id="panel-certificados">
+      <div class="cert-top-grid">
+        <div class="cert-count-card">
+          <div class="cert-count-card-top">
+            <div class="cert-count-label">Suas doações</div>
+            <div class="cert-count-icon"><i data-lucide="droplets" class="w-4 h-4 text-white"></i></div>
+          </div>
+          <div class="cert-count-num" id="certCount">0</div>
+          <div class="cert-count-sub">doações realizadas</div>
+          <div class="cert-count-divider"></div>
+          <div class="cert-count-lives">
+            <i data-lucide="heart" class="w-4 h-4" style="opacity:.8;flex-shrink:0"></i>
+            <div>
+              <div class="cert-count-lives-num"><span id="certVidas">0</span> vidas</div>
+              <div class="cert-count-lives-label">potencialmente salvas</div>
+            </div>
+          </div>
+        </div>
+        <div class="upload-card" id="uploadCard">
+          <input type="file" accept="image/*" id="uploadInput" onchange="handleUpload(this)">
+          <div class="upload-inner" id="uploadInner">
+            <div class="upload-icon-wrap">
+              <i data-lucide="upload-cloud" class="w-7 h-7 text-primary"></i>
+            </div>
+            <div class="upload-title">Comprovante de Doação</div>
+            <div class="upload-sub">Insira o anexo do seu<br>comprovante de doação</div>
+            <span class="upload-badge">Selecionar arquivo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div id="certOverlay" class="cert-overlay">
+          <div class="cert-overlay-icon-wrap">
+            <i data-lucide="lock" class="w-8 h-8" style="color:#9ca3af"></i>
+          </div>
+          <div class="cert-overlay-title">Certificado bloqueado</div>
+          <div class="cert-overlay-sub">Registre sua primeira doação para liberar o certificado de herói.</div>
+        </div>
+        <div class="cert-card-header">
+          <h3>Certificado de Doação</h3>
+          <span id="certDataEmissao"></span>
+        </div>
+        <div class="cert-row">
+          <span class="cert-row-label">Nome</span>
+          <span class="cert-row-value" id="certNome">—</span>
+        </div>
+        <div class="cert-row">
+          <span class="cert-row-label">CPF</span>
+          <span class="cert-row-value" id="certCpf">XXX.XXX.XXX-XX</span>
+        </div>
+        <div id="certDoacoesList"></div>
+        <div class="cert-row">
+          <span class="cert-row-label">Status</span>
+          <span class="cert-row-value" style="color:var(--red)" id="certStatus">Novo Doador</span>
+        </div>
+        <button class="cert-download-btn" id="certDownloadBtn" onclick="baixarCertificado()" disabled>
+          <i data-lucide="download" class="w-4 h-4"></i> Baixar Certificado PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- DADOS -->
+    <div class="tab-panel" id="panel-dados">
+      <div class="dados-card">
+        <div class="dados-card-header">
+          <h3>Dados Pessoais</h3>
+          <button class="edit-toggle-btn" id="editBtn" onclick="toggleEdit()">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>Editar
+          </button>
+        </div>
+        <div class="dados-fields" id="dadosFields">
+
+          <div class="field-group">
+            <label>Nome</label>
+            <div class="field-value" id="valNome">—</div>
+            <input class="field-input" id="inpNome" type="text" placeholder="Seu nome">
+          </div>
+
+          <div class="field-group">
+            <label>Sobrenome</label>
+            <div class="field-value" id="valSobrenome">—</div>
+            <input class="field-input" id="inpSobrenome" type="text" placeholder="Seu sobrenome">
+          </div>
+
+          <div class="field-group">
+            <label>Data de Nascimento</label>
+            <div class="field-value" id="valDataNasc">—</div>
+            <input class="field-input" id="inpDataNasc" type="date">
+          </div>
+
+          <div class="field-group">
+            <label>Peso</label>
+            <div class="field-value" id="valPeso">—</div>
+            <input class="field-input" id="inpPeso" type="number" min="40" max="250" placeholder="kg">
+          </div>
+
+          <div class="field-group">
+            <label>Tipo Sanguíneo</label>
+            <div class="field-value" id="valTipo">—</div>
+            <select class="field-input" id="inpTipo">
+              <option value="">Não sei</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Sexo</label>
+            <div class="field-value" id="valSexo">—</div>
+            <select class="field-input" id="inpSexo">
+              <option>Feminino</option>
+              <option>Masculino</option>
+              <option>Prefiro não informar</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>E-mail</label>
+            <div class="field-value" id="valEmail">—</div>
+            <input class="field-input" id="inpEmail" type="email" placeholder="seu@email.com">
+          </div>
+
+          <div class="field-group">
+            <label>CPF</label>
+            <div class="field-value" id="valCpf">—</div>
+            <input class="field-input" id="inpCpf" type="text" placeholder="000.000.000-00" maxlength="14" oninput="this.value=maskCpf(this.value)">
+          </div>
+
+        </div>
+        <div class="dados-save-row" id="saveRow">
+          <button class="btn-salvar" onclick="salvarDados()">
+            <i data-lucide="check" class="w-4 h-4"></i>Salvar alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DÚVIDAS -->
+    <div class="tab-panel" id="panel-duvidas">
+      <div class="faq-list" id="faqList"></div>
+    </div>
+
+  </div><!-- /.profile-content -->
+
+
+</div><!-- /.page -->
+
+<script>
+/* ── CPF MASK ────────────────────────────────── */
+function maskCpf(v) {
+  return v.replace(/\D/g,'').slice(0,11)
+    .replace(/(\d{3})(\d)/,'$1.$2')
+    .replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3')
+    .replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4');
+}
+
+/* ── AUTH ─────────────────────────────────────── */
+let user;
+try { user = JSON.parse(localStorage.getItem('usuarioLogado') || sessionStorage.getItem('usuarioLogado') || 'null'); } catch { user = null; }
+if (!user) { window.location.href = 'login.html'; throw 0; }
+
+/* ── POPULATE HEADER & HERO ──────────────────── */
+const nomeCompleto = user.nome || 'Usuário';
+const iniciais = nomeCompleto.split(' ').map(p => p[0]).filter(Boolean).join('').slice(0, 2).toUpperCase();
+document.getElementById('profileAvatar').textContent = iniciais;
+const _ha = document.getElementById('headerAvatar');
+if (user.foto) { _ha.style.backgroundImage = 'url(' + user.foto + ')'; _ha.style.backgroundSize = 'cover'; _ha.style.backgroundPosition = 'center'; _ha.textContent = ''; }
+else { _ha.textContent = iniciais; }
+document.getElementById('profileName').textContent = nomeCompleto;
+document.getElementById('profileStatus').textContent = user.status || 'Doador Ativo';
+document.getElementById('profileLevel').textContent = user.nivel || 'Nível 1';
+document.getElementById('profilePontos').textContent = (user.pontos || 0) + ' pontos';
+document.getElementById('profileDoacoes').textContent = (user.doacoes || 0) + ' doações';
+document.getElementById('headerSub').textContent = nomeCompleto.split(' ')[0] + ' · ' + (user.status || 'Doador Ativo');
+
+/* ── SIDEBAR META ────────────────────────────── */
+const _mt = [1,2,5,10,25,50];
+const _dp = user.doacoes || 0;
+const _np = _mt.find(t => _dp < t) || 50;
+document.getElementById('sidebarMeta').textContent = _dp === 0 ? 'Realize sua 1ª doação' : 'Faltam ' + (_np - _dp) + ' para o próximo nível';
+
+/* ── PHOTO: restore saved photo on load ──────── */
+if (user.foto) {
+  const av = document.getElementById('profileAvatar');
+  av.style.cssText += ';background-image:url(' + user.foto + ');background-size:cover;background-position:center';
+  av.textContent = '';
+}
+
+/* ── HELPERS ─────────────────────────────────── */
+function getStatusLabel(d) {
+  if (d >= 25) return 'Doador Lenda 👑';
+  if (d >= 10) return 'Super Doador 💎';
+  if (d >= 5)  return 'Doador Herói 🏆';
+  if (d >= 2)  return 'Doador Ativo ⭐';
+  if (d >= 1)  return 'Novo Doador 🩸';
+  return 'Novo Doador';
+}
+
+function setCertLocked(locked) {
+  document.getElementById('certOverlay').style.display = locked ? 'flex' : 'none';
+  document.getElementById('certDownloadBtn').disabled = locked;
+}
+
+/* ── POPULATE CERTIFICADOS ───────────────────── */
+const totalDoacoes = user.doacoes || 0;
+document.getElementById('certCount').textContent = totalDoacoes;
+document.getElementById('certVidas').textContent = totalDoacoes * 4;
+document.getElementById('certNome').textContent = nomeCompleto.toUpperCase();
+document.getElementById('certDataEmissao').textContent = 'Emitido em ' + new Date().toLocaleDateString('pt-BR');
+document.getElementById('certStatus').textContent = getStatusLabel(totalDoacoes);
+
+setCertLocked(totalDoacoes === 0);
+
+const certList = document.getElementById('certDoacoesList');
+if (totalDoacoes === 0) {
+  certList.innerHTML = '<div class="cert-row"><span class="cert-row-label">Doações</span><span class="cert-row-value" style="color:var(--text-muted)">Nenhuma registrada ainda</span></div>';
+} else {
+  const hemocentros = ['Hemocentro São Paulo', 'Hemocentro Campinas', 'Hemocentro Santos', 'Hemocentro Ribeirão Preto'];
+  const ordinals = ['1ª', '2ª', '3ª', '4ª', '5ª', '6ª'];
+  for (let i = 0; i < totalDoacoes; i++) {
+    const row = document.createElement('div');
+    row.className = 'cert-row';
+    row.innerHTML = `<span class="cert-row-label">${ordinals[i] || (i+1)+'ª'} Doação</span><span class="cert-row-value">${hemocentros[i % hemocentros.length]}</span>`;
+    certList.appendChild(row);
+  }
+}
+
+/* ── POPULATE DADOS ──────────────────────────── */
+(function populateDados() {
+  const parts = (user.nome || '').split(' ');
+  const nome  = parts[0] || '';
+  const sobre = user.sobrenome || parts.slice(1).join(' ') || '';
+
+  function set(valId, inpId, display, value) {
+    document.getElementById(valId).textContent = display || '—';
+    const inp = document.getElementById(inpId);
+    if (inp) inp.value = value || '';
+  }
+
+  const dataNascIso = user.dataNasc || '';
+  const dataNascDisplay = dataNascIso ? dataNascIso.split('-').reverse().join('/') : '—';
+  const sexoMap = { M: 'Masculino', F: 'Feminino' };
+  const sexoDisplay = sexoMap[user.sexo] || user.sexo || '—';
+
+  set('valNome',      'inpNome',      nome,           nome);
+  set('valSobrenome', 'inpSobrenome', sobre,          sobre);
+  set('valDataNasc',  'inpDataNasc',  dataNascDisplay, dataNascIso);
+  set('valPeso',      'inpPeso',      user.peso ? user.peso + ' kg' : '—', user.peso || '');
+  set('valTipo',      'inpTipo',      user.tipoSanguineo || '—', user.tipoSanguineo || '');
+  set('valSexo',      'inpSexo',      sexoDisplay,    sexoDisplay);
+  set('valEmail',     'inpEmail',     user.email,     user.email);
+  const cpfFmt = user.cpf ? maskCpf(user.cpf) : '';
+  set('valCpf', 'inpCpf', cpfFmt || '—', cpfFmt);
+
+  document.getElementById('certCpf').textContent = cpfFmt || 'XXX.XXX.XXX-XX';
+
+  const inpTipo = document.getElementById('inpTipo');
+  [...inpTipo.options].forEach(o => { o.selected = o.value === (user.tipoSanguineo || ''); });
+  const inpSexo = document.getElementById('inpSexo');
+  [...inpSexo.options].forEach(o => { o.selected = o.value === sexoDisplay; });
+})();
+
+/* ── TABS ────────────────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+/* ── EDIT DADOS ──────────────────────────────── */
+let editMode = false;
+function toggleEdit() {
+  editMode = !editMode;
+  document.getElementById('dadosFields').classList.toggle('editing', editMode);
+  document.getElementById('saveRow').style.display = editMode ? 'block' : 'none';
+  const editBtn = document.getElementById('editBtn');
+  editBtn.innerHTML = editMode
+    ? '<i data-lucide="x" class="w-3.5 h-3.5"></i>Cancelar'
+    : '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>Editar';
+  lucide.createIcons();
+}
+
+function salvarDados() {
+  const nome    = document.getElementById('inpNome').value.trim();
+  const sobre   = document.getElementById('inpSobrenome').value.trim();
+  const dataBr  = (() => {
+    const v = document.getElementById('inpDataNasc').value;
+    if (!v) return '—';
+    const [y,m,d] = v.split('-');
+    return d + '/' + m + '/' + y;
+  })();
+  const peso = document.getElementById('inpPeso').value;
+
+  const fieldMap = [
+    ['valNome',      'inpNome',      v => v],
+    ['valSobrenome', 'inpSobrenome', v => v],
+    ['valDataNasc',  'inpDataNasc',  () => dataBr],
+    ['valPeso',      'inpPeso',      v => v ? v + ' kg' : '—'],
+    ['valTipo',      'inpTipo',      v => v || 'Não informado'],
+    ['valSexo',      'inpSexo',      v => v],
+    ['valEmail',     'inpEmail',     v => v],
+    ['valCpf',       'inpCpf',       v => v || '—'],
+  ];
+
+  fieldMap.forEach(([valId, inpId, transform]) => {
+    const inp = document.getElementById(inpId);
+    const val = document.getElementById(valId);
+    val.textContent = transform(inp.value.trim()) || '—';
+  });
+
+  user.nome      = nome;
+  user.sobrenome = sobre;
+  user.dataNasc  = document.getElementById('inpDataNasc').value;
+  user.peso      = parseInt(document.getElementById('inpPeso').value) || null;
+  user.tipoSanguineo = document.getElementById('inpTipo').value;
+  const sexoTxt  = document.getElementById('inpSexo').value;
+  user.sexo      = sexoTxt === 'Masculino' ? 'M' : sexoTxt === 'Feminino' ? 'F' : sexoTxt;
+  user.email     = document.getElementById('inpEmail').value.trim();
+  user.cpf       = document.getElementById('inpCpf').value.replace(/\D/g, '');
+  const cpfDisplay = user.cpf ? maskCpf(user.cpf) : 'XXX.XXX.XXX-XX';
+  document.getElementById('certCpf').textContent = cpfDisplay;
+  const novoNome = (nome + ' ' + sobre).trim();
+  localStorage.setItem('usuarioLogado', JSON.stringify(user));
+
+  document.getElementById('profileName').textContent = novoNome;
+  document.getElementById('profileAvatar').textContent = novoNome.split(' ').map(p => p[0]).filter(Boolean).join('').slice(0,2).toUpperCase();
+  document.getElementById('headerAvatar').textContent = novoNome.split(' ').map(p => p[0]).filter(Boolean).join('').slice(0,2).toUpperCase();
+  document.getElementById('certNome').textContent = novoNome.toUpperCase();
+
+  sfx.save();
+  toggleEdit();
+  showToast('Dados salvos com sucesso!');
+}
+
+/* ── TROCA DE FOTO DE PERFIL ─────────────────── */
+function handleFotoChange(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const foto = e.target.result;
+    const av = document.getElementById('profileAvatar');
+    av.style.cssText += ';background-image:url(' + foto + ');background-size:cover;background-position:center';
+    av.textContent = '';
+    const ha = document.getElementById('headerAvatar');
+    ha.style.backgroundImage = 'url(' + foto + ')';
+    ha.style.backgroundSize = 'cover';
+    ha.style.backgroundPosition = 'center';
+    ha.textContent = '';
+    user.foto = foto;
+    localStorage.setItem('usuarioLogado', JSON.stringify(user));
+    showToast('Foto de perfil atualizada!');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+/* ── KEYWORDS ────────────────────────────────── */
+const KW_FORTE = [
+  'hemocentro','pro-sangue','pro sangue','hemorio','hemominas','hemosc',
+  'hemepar','hemoal','hemoba','hemoce','hemoam','hemodf','hemoam',
+  'doacao de sangue','comprovante de doacao','bolsa de sangue',
+  'sangue total','banco de sangue','coleta de sangue','doador de sangue',
+  'numero da bolsa','numero de bolsa','hemoterapia','plaquetaferese','aferese'
+];
+const KW_MEDIO = [
+  'doacao','doador','sangue','plaquetas','plasma','eritrocitos',
+  'hemoglobina','triagem','coleta','transfusao','componente sanguineo'
+];
+
+function normStr(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+function isComprovante(rawText) {
+  const t = normStr(rawText);
+  let score = 0;
+  KW_FORTE.forEach(k => { if (t.includes(normStr(k))) score += 3; });
+  KW_MEDIO.forEach(k => { if (t.includes(normStr(k))) score += 1; });
+  return { ok: score >= 4, score };
+}
+
+/* ── LOAD TESSERACT ──────────────────────────── */
+function loadTesseract() {
+  return new Promise((resolve, reject) => {
+    if (window.Tesseract) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/tesseract.js@4/dist/tesseract.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Falha ao carregar Tesseract'));
+    document.head.appendChild(s);
+  });
+}
+
+/* ── UPLOAD CARD HELPERS ─────────────────────── */
+function resetUploadCard() {
+  const card  = document.getElementById('uploadCard');
+  const inner = document.getElementById('uploadInner');
+  const inp   = document.getElementById('uploadInput');
+  card.classList.remove('analyzing','success','rejected');
+  inner.innerHTML = `
+    <div class="upload-icon-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+    </div>
+    <div class="upload-title">Comprovante de Doação</div>
+    <div class="upload-sub">Insira o anexo do seu<br>comprovante de doação</div>
+    <span class="upload-badge">Selecionar arquivo</span>`;
+  inp.style.display = '';
+  inp.value = '';
+}
+
+function setStep(i, status) {
+  const el = document.getElementById('us' + i);
+  if (!el) return;
+  const labels = ['Carregando motor de análise','Lendo documento','Verificando autenticidade'];
+  const icon = { waiting:'⏳', active:'🔄', done:'✅' }[status] || '⏳';
+  el.className = 'upload-step' + (status === 'done' ? ' done' : status === 'active' ? ' active' : '');
+  el.innerHTML = `<span>${icon}</span> ${labels[i]}` +
+    (i === 1 && status === 'active' ? ' <span class="ocr-pct" id="ocrPct"></span>' : '');
+}
+
+/* ── HANDLE UPLOAD ───────────────────────────── */
+async function handleUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+
+  if (!file.type.startsWith('image/')) {
+    showToast('Envie uma imagem (JPG, PNG). Para PDF, tire uma foto do comprovante.');
+    input.value = '';
+    return;
+  }
+
+  const card  = document.getElementById('uploadCard');
+  const inner = document.getElementById('uploadInner');
+  const fileUrl = URL.createObjectURL(file);
+
+  card.classList.add('analyzing');
+  input.style.display = 'none';
+  inner.innerHTML = `
+    <img src="${fileUrl}" style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:2px solid #f5c6c6">
+    <div class="upload-spinner"></div>
+    <div class="upload-title" style="font-size:.82rem;margin:0">Analisando documento...</div>
+    <ul class="upload-steps">
+      <li class="upload-step" id="us0"><span>⏳</span> Carregando motor de análise</li>
+      <li class="upload-step" id="us1"><span>⏳</span> Lendo documento</li>
+      <li class="upload-step" id="us2"><span>⏳</span> Verificando autenticidade</li>
+    </ul>`;
+
+  try {
+    setStep(0, 'active');
+    await loadTesseract();
+    setStep(0, 'done');
+
+    setStep(1, 'active');
+    const { data: { text } } = await Tesseract.recognize(file, 'por', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          const el = document.getElementById('ocrPct');
+          if (el) el.textContent = Math.round(m.progress * 100) + '%';
+        }
+      }
+    });
+    setStep(1, 'done');
+
+    setStep(2, 'active');
+    await new Promise(r => setTimeout(r, 900));
+    const result = isComprovante(text);
+    setStep(2, 'done');
+    await new Promise(r => setTimeout(r, 500));
+
+    card.classList.remove('analyzing');
+
+    if (result.ok) {
+      card.classList.add('success');
+      inner.innerHTML = `
+        <div style="width:56px;height:56px;background:#e8f5e9;border-radius:16px;display:flex;align-items:center;justify-content:center">
+          <svg xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px" fill="none" viewBox="0 0 24 24" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="upload-title" style="color:#2e7d32">Comprovante verificado!</div>
+        <div class="upload-sub">Sua doação foi registrada.<br>Parabéns, herói!</div>
+        <span class="upload-badge" style="background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7">Doação registrada!</span>`;
+      sfx.correct();
+      registrarDoacao();
+    } else {
+      sfx.wrong();
+      card.classList.add('rejected');
+      const motivo = text.trim().length < 30
+        ? 'O texto não pôde ser lido. Use uma imagem nítida e bem iluminada.'
+        : 'Nenhum indicativo de doação de sangue foi encontrado neste documento.';
+      inner.innerHTML = `
+        <div style="width:56px;height:56px;background:#ffebee;border-radius:16px;display:flex;align-items:center;justify-content:center">
+          <svg xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px" fill="none" viewBox="0 0 24 24" stroke="#c62828" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div class="upload-title" style="color:#c62828">Não reconhecido</div>
+        <div class="upload-sub" style="font-size:.76rem">${motivo}</div>
+        <span class="upload-badge" style="background:#fff0f0;color:#c62828;border-color:#fcc;cursor:pointer;pointer-events:all"
+          onclick="resetUploadCard()">Tentar novamente</span>`;
+    }
+
+  } catch {
+    card.classList.remove('analyzing');
+    card.classList.add('rejected');
+    inner.innerHTML = `
+      <div style="width:56px;height:56px;background:#ffebee;border-radius:16px;display:flex;align-items:center;justify-content:center">
+        <svg xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px" fill="none" viewBox="0 0 24 24" stroke="#c62828" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+      <div class="upload-title" style="color:#c62828">Erro ao analisar</div>
+      <div class="upload-sub">Verifique sua conexão e tente novamente.</div>
+      <span class="upload-badge" style="background:#fff0f0;color:#c62828;border-color:#fcc;cursor:pointer;pointer-events:all"
+        onclick="resetUploadCard()">Tentar novamente</span>`;
+  }
+
+  URL.revokeObjectURL(fileUrl);
+}
+
+/* ── REGISTRAR DOAÇÃO ────────────────────────── */
+function registrarDoacao() {
+  user.doacoes = (user.doacoes || 0) + 1;
+  user.pontos  = (user.pontos  || 0) + 50;
+
+  const d = user.doacoes;
+  if      (d >= 10) { user.nivel = 'Nível 5'; user.status = 'Doador Lenda'; }
+  else if (d >=  5) { user.nivel = 'Nível 4'; user.status = 'Doador Herói'; }
+  else if (d >=  3) { user.nivel = 'Nível 3'; user.status = 'Doador Ativo'; }
+  else if (d >=  2) { user.nivel = 'Nível 2'; user.status = 'Doador Ativo'; }
+  else              { user.nivel = 'Nível 1'; user.status = 'Novo Doador';  }
+
+  localStorage.setItem('usuarioLogado', JSON.stringify(user));
+
+  document.getElementById('profileDoacoes').textContent = d + ' doações';
+  document.getElementById('profilePontos').textContent  = user.pontos + ' pontos';
+  document.getElementById('profileLevel').textContent   = user.nivel;
+  document.getElementById('profileStatus').textContent  = user.status;
+  document.getElementById('certCount').textContent      = d;
+  document.getElementById('certVidas').textContent      = d * 4;
+  document.getElementById('certStatus').textContent     = getStatusLabel(d);
+  setCertLocked(false);
+
+  const certList = document.getElementById('certDoacoesList');
+  const hemos = ['Hemocentro São Paulo','Hemocentro Campinas','Hemocentro Santos','Hemocentro Ribeirão Preto'];
+  const ords  = ['1ª','2ª','3ª','4ª','5ª','6ª','7ª','8ª','9ª','10ª'];
+  certList.innerHTML = '';
+  for (let i = 0; i < d; i++) {
+    const row = document.createElement('div');
+    row.className = 'cert-row';
+    row.innerHTML = `<span class="cert-row-label">${ords[i] || (i+1)+'ª'} Doação</span>
+                     <span class="cert-row-value">${hemos[i % hemos.length]}</span>`;
+    certList.appendChild(row);
+  }
+
+  setTimeout(() => { sfx.win(); showToast('🎉 +50 pontos! Doação registrada com sucesso!'); }, 600);
+}
+
+/* ── DOWNLOAD CERTIFICADO ────────────────────── */
+function baixarCertificado() {
+  const d = user.doacoes || 0;
+  if (d === 0) return;
+
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const nome = (user.nome || 'Usuário').toUpperCase();
+  const cpf  = user.cpf ? maskCpf(user.cpf) : 'XXX.XXX.XXX-XX';
+  const vidas = d * 4;
+  const status = getStatusLabel(d);
+
+  const hemos = ['Hemocentro São Paulo','Hemocentro Campinas','Hemocentro Santos','Hemocentro Ribeirão Preto'];
+  const ords  = ['1ª','2ª','3ª','4ª','5ª','6ª','7ª','8ª','9ª','10ª'];
+  let doacoesRows = '';
+  for (let i = 0; i < Math.min(d, 10); i++) {
+    doacoesRows += `<tr>
+      <td class="td-label">${ords[i] || (i+1)+'ª'} Doação</td>
+      <td class="td-value">${hemos[i % hemos.length]}</td>
+    </tr>`;
+  }
+
+  const certHtml = `<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Certificado — Sangue Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:#fff;width:297mm;min-height:210mm}
+@page{size:A4 landscape;margin:0}
+@media print{html,body{width:297mm;height:210mm;overflow:hidden}}
+.cert{display:flex;flex-direction:column;min-height:210mm}
+.hdr{background:linear-gradient(135deg,#B71C1C 0%,#D32F2F 55%,#EF5350 100%);padding:30px 48px 22px;color:#fff;position:relative;overflow:hidden;flex-shrink:0}
+.hdr::before{content:'';position:absolute;top:-70px;right:-70px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hdr::after{content:'';position:absolute;bottom:-45px;left:-35px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.brand{font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:3px}
+.brand-sub{font-size:10px;opacity:.75;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.meta{text-align:right;font-size:10px;opacity:.72;font-weight:700}
+.title-wrap{text-align:center;margin-top:14px;position:relative;z-index:1}
+.cert-title{font-family:'Fredoka One',cursive;font-size:28px;letter-spacing:3px}
+.cert-title-sub{font-size:11px;opacity:.77;font-weight:700;margin-top:3px}
+.stripe{height:5px;background:linear-gradient(90deg,#B71C1C,#EF5350,#B71C1C);flex-shrink:0}
+.body{padding:22px 48px 20px;flex:1}
+.desc{font-size:11px;color:#888;font-weight:700;text-align:center;font-style:italic;margin-bottom:16px;line-height:1.6}
+table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;border:1.5px solid #fde8e8;background:#fff8f6;margin-bottom:14px}
+.td-label{padding:9px 16px;color:#666;font-weight:700;font-size:12px;border-bottom:1px solid #fde8e8;width:35%}
+.td-value{padding:9px 16px;font-weight:900;font-size:13px;text-align:right;border-bottom:1px solid #fde8e8;color:#1a1a2e}
+.td-status{color:#D32F2F !important}
+tr:last-child .td-label,tr:last-child .td-value{border-bottom:none}
+.hl{background:linear-gradient(135deg,#B71C1C,#D32F2F);border-radius:10px;padding:12px 20px;color:#fff;text-align:center;margin-bottom:16px}
+.hl-label{font-size:9px;font-weight:800;opacity:.78;text-transform:uppercase;letter-spacing:.8px}
+.hl-num{font-family:'Fredoka One',cursive;font-size:28px;line-height:1.15;margin:2px 0}
+.hl-sub{font-size:9px;opacity:.75;font-weight:700}
+.footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1.5px dashed #fde8e8}
+.footer-left{font-size:10px;color:#bbb;font-weight:700;line-height:1.7}
+.footer-brand{font-family:'Fredoka One',cursive;color:#D32F2F;font-size:17px}
+.footer-slogan{font-size:10px;color:#bbb;font-weight:700}
+</style>
+</head>
+<body>
+<div class="cert">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div><div class="brand">🩸 Sangue Herói</div><div class="brand-sub">Plataforma de Doação de Sangue</div></div>
+      <div class="meta">Emitido em: ${hoje}</div>
+    </div>
+    <div class="title-wrap">
+      <div class="cert-title">CERTIFICADO DE DOAÇÃO</div>
+      <div class="cert-title-sub">Registro de Participação em Campanha de Doação de Sangue</div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+  <div class="body">
+    <div class="desc">Certificamos que o(a) doador(a) abaixo identificado(a) realizou doação(ões) de sangue, contribuindo diretamente para salvar vidas.</div>
+    <table>
+      <tr><td class="td-label">Nome</td><td class="td-value">${nome}</td></tr>
+      <tr><td class="td-label">CPF</td><td class="td-value">${cpf}</td></tr>
+      ${doacoesRows}
+      <tr><td class="td-label">Status</td><td class="td-value td-status">${status}</td></tr>
+    </table>
+    <div class="hl">
+      <div class="hl-label">Impacto estimado</div>
+      <div class="hl-num">${vidas} vidas</div>
+      <div class="hl-sub">potencialmente salvas — cada bolsa pode beneficiar até 4 pacientes</div>
+    </div>
+    <div class="footer">
+      <div class="footer-left">🩸 sangueheroi.com.br<br>Este certificado é um registro interno da plataforma Sangue Herói.</div>
+      <div style="text-align:right"><div class="footer-brand">Sangue Herói</div><div class="footer-slogan">Doe sangue. Salve vidas.</div></div>
+    </div>
+  </div>
+</div>
+<script>document.fonts.ready.then(() => setTimeout(() => window.print(), 600));<\/script>
+</body></html>`;
+
+  const blob = new Blob([certHtml], { type: 'text/html;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const popup = window.open(url, '_blank');
+  if (!popup) {
+    showToast('Permita popups neste site para baixar o certificado.');
+  } else {
+    showToast('Abrindo certificado para impressão/PDF…');
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+}
+
+/* ── TOAST ───────────────────────────────────── */
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = [
+    'position:fixed', 'bottom:2rem', 'left:50%', 'transform:translateX(-50%)',
+    'background:#1A1A2E', 'color:#fff', 'padding:.8rem 1.6rem',
+    'border-radius:50px', 'font-family:Nunito,sans-serif', 'font-weight:800',
+    'font-size:.88rem', 'z-index:9999', 'box-shadow:0 4px 24px rgba(0,0,0,.22)',
+    'white-space:nowrap'
+  ].join(';');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ── LOGOUT ──────────────────────────────────── */
+function fazerLogout() {
+  localStorage.removeItem('usuarioLogado');
+  sessionStorage.removeItem('usuarioLogado');
+  window.location.href = 'login.html';
+}
+
+/* ── FAQ ─────────────────────────────────────── */
+const faqs = [
+  { q: 'Quem pode doar sangue?', a: 'Pessoas entre 16 e 69 anos (menores de 18 precisam de autorização dos responsáveis), pesando no mínimo 50 kg, em boas condições de saúde. A triagem clínica final é feita pelos profissionais do hemocentro.' },
+  { q: 'Com que frequência posso doar?', a: 'Homens podem doar até 4 vezes por ano e mulheres até 3 vezes por ano. O intervalo mínimo entre uma doação e outra é de 60 dias para homens e 90 dias para mulheres.' },
+  { q: 'Quanto tempo dura o processo de doação?', a: 'O processo completo — cadastro, triagem, doação e lanche — dura em média 1h30. A coleta de sangue em si leva apenas de 8 a 10 minutos.' },
+  { q: 'Posso comer antes de doar?', a: 'Sim! Faça uma refeição leve até 3 horas antes. Evite alimentos gordurosos e bebidas alcoólicas nas 24h anteriores. Mantenha-se bem hidratado bebendo bastante água.' },
+  { q: 'A doação de sangue faz mal à saúde?', a: 'Não. O volume coletado (cerca de 450 ml) é reposto pelo organismo em até 24 horas. Os glóbulos vermelhos são totalmente repostos em 30 a 60 dias. Todo material utilizado é descartável e estéril.' },
+  { q: 'Para que serve o tipo sanguíneo no meu cadastro?', a: 'Usamos essa informação para orientá-lo sobre compatibilidades, enviar alertas de urgência específicos ao seu tipo e notificá-lo quando campanhas precisam especialmente do seu sangue.' },
+  { q: 'O certificado emitido aqui tem validade oficial?', a: 'O certificado do Sangue Herói é um registro interno da plataforma. O documento com validade oficial é emitido diretamente pelo hemocentro onde a doação foi realizada. Guarde o comprovante que o hemocentro fornece!' },
+  { q: 'Como funcionam os pontos e badges?', a: 'A cada doação registrada você acumula pontos e conquista badges de reconhecimento. Esses benefícios são simbólicos, mas celebram sua contribuição e o motivam a continuar sendo um herói!' },
+  { q: 'Posso cancelar meu agendamento?', a: 'Sim. Você pode cancelar ou reagendar a qualquer momento pelo painel inicial, desde que faça isso com pelo menos 2 horas de antecedência do horário marcado. Isso ajuda o hemocentro a se organizar.' },
+  { q: 'Como entro em contato com o suporte?', a: 'Envie um e-mail para contato@sangueheroi.com.br ou acesse nossa central de ajuda. Respondemos em até 1 dia útil. Para urgências relacionadas a doação, entre em contato diretamente com o hemocentro mais próximo.' },
+];
+
+const faqList = document.getElementById('faqList');
+faqs.forEach(f => {
+  const item = document.createElement('div');
+  item.className = 'faq-item';
+  item.innerHTML = `
+    <button class="faq-question" onclick="toggleFaq(this)">
+      <span>${f.q}</span>
+      <i data-lucide="chevron-down" class="faq-arrow"></i>
+    </button>
+    <div class="faq-answer"><p>${f.a}</p></div>
+  `;
+  faqList.appendChild(item);
+});
+
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const arrow = btn.querySelector('.faq-arrow');
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-answer.open').forEach(el => {
+    el.classList.remove('open');
+    el.previousElementSibling.querySelector('.faq-arrow').style.transform = '';
+  });
+  if (!isOpen) {
+    answer.classList.add('open');
+    arrow.style.transform = 'rotate(180deg)';
+  }
+}
+
+lucide.createIcons();
+</script>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 flex">
+  <a href="home.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Dashboard</span>
+  </a>
+  <a href="mapa.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="map-pin" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Hemocentros</span>
+  </a>
+  <a href="quiz.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-gray-400 hover:text-primary transition-colors">
+    <i data-lucide="brain" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Quiz</span>
+  </a>
+  <a href="perfil.html" class="flex-1 flex flex-col items-center py-3 gap-1 text-primary">
+    <i data-lucide="user-circle-2" class="w-5 h-5"></i>
+    <span class="text-[10px] font-black">Perfil</span>
+  </a>
+</nav>
+<script>lucide.createIcons();</script>
+</body>
+</html>

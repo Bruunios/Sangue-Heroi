@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recuperar Senha — Sangue Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { primary: { DEFAULT:'#D32F2F', dark:'#B71C1C' } },
+    fontFamily: { sans:['Nunito','sans-serif'], display:['Fredoka One','cursive'] }
+  }}
+}
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+[data-lucide]{display:inline-block;vertical-align:middle}
+input:focus{outline:none}
+</style>
+</head>
+<body class="font-sans min-h-screen flex flex-col items-center justify-center bg-slate-50 py-8 px-4">
+
+<!-- TOP MINI NAV -->
+<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 px-6 py-3.5 flex items-center justify-between">
+  <a href="index.html" class="font-display text-lg text-gray-900">Sangue <span class="text-primary">Herói</span></a>
+  <a href="login.html" class="text-sm font-black text-primary hover:underline">Fazer login</a>
+</div>
+
+<div class="w-full max-w-md mt-16">
+  <div class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
+
+    <!-- Step 1: E-mail -->
+    <div id="step1">
+      <div class="text-center mb-7">
+        <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="key-round" class="w-7 h-7 text-primary"></i>
+        </div>
+        <h1 class="font-display text-2xl text-gray-900 mb-1">Esqueceu sua senha?</h1>
+        <p class="text-sm font-bold text-gray-400">Digite o e-mail da sua conta e enviaremos um código de verificação.</p>
+      </div>
+      <form onsubmit="enviarCodigo(event)" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">E-mail cadastrado</label>
+          <div class="relative">
+            <i data-lucide="mail" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+            <input type="email" id="emailRecupera" placeholder="seu@email.com" required
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-sm text-gray-800 placeholder:text-gray-400 transition-colors"
+              onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+              onblur="this.style.borderColor='';this.style.background=''">
+          </div>
+        </div>
+        <div id="erro1" style="display:none" class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-bold text-center"></div>
+        <button type="submit" id="btnEnviar"
+          class="w-full text-white font-display text-base py-3 rounded-xl transition-colors tracking-wide"
+          style="background:#D32F2F"
+          onmouseover="this.style.background='#B71C1C'"
+          onmouseout="this.style.background='#D32F2F'">
+          Enviar código
+        </button>
+      </form>
+      <p class="mt-5 text-sm font-bold text-gray-500 text-center">Lembrou a senha? <a href="login.html" class="text-primary font-black hover:underline">Voltar ao login</a></p>
+    </div>
+
+    <!-- Step 2: Verificação do código -->
+    <div id="step2" style="display:none">
+      <div class="text-center mb-7">
+        <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="shield-check" class="w-7 h-7 text-blue-500"></i>
+        </div>
+        <h1 class="font-display text-2xl text-gray-900 mb-1">Verifique seu e-mail</h1>
+        <p class="text-sm font-bold text-gray-400">Enviamos um código de 6 dígitos para <strong id="emailMostrado" class="text-gray-700"></strong>.</p>
+      </div>
+
+      <div id="simBox" style="display:none" class="bg-green-50 border border-green-200 rounded-xl p-4 mb-5 text-center">
+        <p class="text-[10px] font-black uppercase tracking-widest text-green-700 mb-1">Modo simulação — configure o EmailJS para envio real</p>
+        <p class="text-xs font-bold text-gray-600 mb-2">Seu código de verificação é:</p>
+        <div id="codigoVisivel" class="font-display text-3xl text-primary tracking-[.3em] py-1"></div>
+        <p class="text-xs text-gray-400 font-bold mt-1">Válido por 15 minutos</p>
+      </div>
+
+      <div id="envioBox" style="display:none" class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5 text-center">
+        <i data-lucide="mail-check" class="w-8 h-8 text-blue-500 mx-auto mb-2 block"></i>
+        <p class="text-sm font-bold text-blue-700">E-mail enviado! Verifique sua caixa de entrada.</p>
+        <p class="text-xs text-gray-400 font-bold mt-1">Não encontrou? Verifique o spam. Válido por 15 min.</p>
+      </div>
+
+      <form onsubmit="verificarCodigo(event)" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Código de 6 dígitos</label>
+          <div class="relative">
+            <i data-lucide="hash" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+            <input type="text" id="codigoInput" placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required
+              class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-display text-xl text-gray-800 text-center tracking-[.3em] transition-colors"
+              onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+              onblur="this.style.borderColor='';this.style.background=''">
+          </div>
+        </div>
+        <div id="erro2" style="display:none" class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-bold text-center"></div>
+        <button type="submit"
+          class="w-full text-white font-display text-base py-3 rounded-xl transition-colors tracking-wide"
+          style="background:#D32F2F"
+          onmouseover="this.style.background='#B71C1C'"
+          onmouseout="this.style.background='#D32F2F'">
+          Verificar código
+        </button>
+      </form>
+      <div class="mt-4 flex items-center justify-center gap-4 text-sm font-black">
+        <a href="#" class="text-primary hover:underline" onclick="voltarStep1(event)">
+          <i data-lucide="arrow-left" class="w-3 h-3"></i> Outro e-mail
+        </a>
+        <span class="text-gray-300">|</span>
+        <a href="#" class="text-primary hover:underline" id="linkReenviar" onclick="reenviarCodigo(event)">Reenviar código</a>
+      </div>
+    </div>
+
+    <!-- Step 3: Nova senha -->
+    <div id="step3" style="display:none">
+      <div class="text-center mb-7">
+        <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="lock-keyhole" class="w-7 h-7 text-primary"></i>
+        </div>
+        <h1 class="font-display text-2xl text-gray-900 mb-1">Nova senha</h1>
+        <p class="text-sm font-bold text-gray-400">Escolha uma senha segura para a sua conta.</p>
+      </div>
+      <form onsubmit="redefinirSenha(event)" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Nova senha</label>
+          <div class="relative">
+            <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+            <input type="password" id="novaSenha" placeholder="Mínimo 8 caracteres" required
+              class="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-sm text-gray-800 placeholder:text-gray-400 transition-colors"
+              onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+              onblur="this.style.borderColor='';this.style.background=''">
+            <button type="button" onclick="toggleSenha('novaSenha')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">Confirmar nova senha</label>
+          <div class="relative">
+            <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+            <input type="password" id="confirmarNovaSenha" placeholder="Repita a nova senha" required
+              class="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl font-bold text-sm text-gray-800 placeholder:text-gray-400 transition-colors"
+              onfocus="this.style.borderColor='#D32F2F';this.style.background='#fff'"
+              onblur="this.style.borderColor='';this.style.background=''">
+            <button type="button" onclick="toggleSenha('confirmarNovaSenha')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="erro3" style="display:none" class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-bold text-center"></div>
+        <button type="submit"
+          class="w-full text-white font-display text-base py-3 rounded-xl transition-colors tracking-wide"
+          style="background:#D32F2F"
+          onmouseover="this.style.background='#B71C1C'"
+          onmouseout="this.style.background='#D32F2F'">
+          Redefinir senha
+        </button>
+      </form>
+    </div>
+
+    <!-- Step 4: Sucesso -->
+    <div id="step4" style="display:none" class="text-center py-6">
+      <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-5">
+        <i data-lucide="check-circle-2" class="w-10 h-10 text-green-500"></i>
+      </div>
+      <h1 class="font-display text-2xl text-gray-900 mb-2">Senha redefinida!</h1>
+      <p class="text-sm font-bold text-gray-400 mb-6">Sua senha foi alterada com sucesso.<br>Faça login com a nova senha.</p>
+      <a href="login.html"
+        class="inline-block text-white font-display text-base py-3 px-8 rounded-xl transition-colors tracking-wide"
+        style="background:#D32F2F"
+        onmouseover="this.style.background='#B71C1C'"
+        onmouseout="this.style.background='#D32F2F'">
+        Ir para o login
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── Configurações EmailJS ────────────────────────────────────────────────────
+const EMAILJS_SERVICE_ID  = 'service_daenuuj';
+const EMAILJS_TEMPLATE_ID = 'template_5qihiu2';
+const EMAILJS_PUBLIC_KEY  = 'zbnjXpUq3cHVmOOn9';
+// ─────────────────────────────────────────────────────────────────────────────
+
+const emailjsAtivo = EMAILJS_PUBLIC_KEY !== 'SUA_PUBLIC_KEY';
+if (emailjsAtivo) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+let emailReset = '';
+
+function show(id) {
+  ['step1','step2','step3','step4'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+  });
+  document.getElementById(id).style.display = 'block';
+}
+
+function toggleSenha(id) {
+  const input = document.getElementById(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function gerarCodigo() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function salvarCodigo(email) {
+  const codigo = gerarCodigo();
+  localStorage.setItem('resetCode', JSON.stringify({
+    email, codigo, expires: Date.now() + 15 * 60 * 1000
+  }));
+  return codigo;
+}
+
+async function dispararEnvio(email, codigo) {
+  if (!emailjsAtivo) {
+    document.getElementById('simBox').style.display = 'block';
+    document.getElementById('envioBox').style.display = 'none';
+    document.getElementById('codigoVisivel').textContent = codigo;
+    return;
+  }
+  await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    to_email: email, codigo: codigo, validade: '15 minutos'
+  });
+  document.getElementById('simBox').style.display = 'none';
+  document.getElementById('envioBox').style.display = 'block';
+  lucide.createIcons();
+}
+
+function voltarStep1(e) {
+  if (e) e.preventDefault();
+  emailReset = '';
+  localStorage.removeItem('resetCode');
+  document.getElementById('emailRecupera').value = '';
+  document.getElementById('erro1').style.display = 'none';
+  show('step1');
+}
+
+async function reenviarCodigo(e) {
+  e.preventDefault();
+  if (!emailReset) return;
+  const link = document.getElementById('linkReenviar');
+  link.textContent = 'Enviando...';
+  link.style.pointerEvents = 'none';
+  try {
+    const codigo = salvarCodigo(emailReset);
+    await dispararEnvio(emailReset, codigo);
+    document.getElementById('codigoInput').value = '';
+    document.getElementById('erro2').style.display = 'none';
+    link.textContent = 'Reenviado!';
+    setTimeout(() => { link.textContent = 'Reenviar código'; link.style.pointerEvents = ''; }, 3000);
+  } catch {
+    link.textContent = 'Falha — tentar novamente';
+    link.style.pointerEvents = '';
+  }
+}
+
+async function enviarCodigo(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailRecupera').value.trim().toLowerCase();
+  const erroEl = document.getElementById('erro1');
+  const btn = document.getElementById('btnEnviar');
+
+  const hardcoded = ['teste@sangueheroi.com'];
+  const cadastrados = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]');
+  const todosEmails = [...hardcoded, ...cadastrados.map(u => u.email)];
+
+  if (!todosEmails.includes(email)) {
+    erroEl.textContent = 'Nenhuma conta encontrada com este e-mail.';
+    erroEl.style.display = 'block'; return;
+  }
+
+  erroEl.style.display = 'none';
+  emailReset = email;
+  const codigo = salvarCodigo(email);
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  try {
+    await dispararEnvio(email, codigo);
+    document.getElementById('emailMostrado').textContent = email;
+    document.getElementById('codigoInput').value = '';
+    document.getElementById('erro2').style.display = 'none';
+    show('step2');
+  } catch {
+    erroEl.textContent = 'Falha ao enviar o e-mail. Verifique sua conexão e tente novamente.';
+    erroEl.style.display = 'block';
+    emailReset = '';
+    localStorage.removeItem('resetCode');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar código';
+  }
+}
+
+function verificarCodigo(e) {
+  e.preventDefault();
+  const digitado = document.getElementById('codigoInput').value.trim();
+  const erroEl = document.getElementById('erro2');
+  const stored = JSON.parse(localStorage.getItem('resetCode') || 'null');
+
+  if (!stored || stored.email !== emailReset) {
+    erroEl.textContent = 'Sessão expirada. Solicite um novo código.';
+    erroEl.style.display = 'block'; return;
+  }
+  if (Date.now() > stored.expires) {
+    erroEl.textContent = 'Código expirado. Clique em "Reenviar código".';
+    erroEl.style.display = 'block';
+    localStorage.removeItem('resetCode'); return;
+  }
+  if (digitado !== stored.codigo) {
+    erroEl.textContent = 'Código incorreto. Verifique e tente novamente.';
+    erroEl.style.display = 'block'; return;
+  }
+
+  erroEl.style.display = 'none';
+  document.getElementById('novaSenha').value = '';
+  document.getElementById('confirmarNovaSenha').value = '';
+  document.getElementById('erro3').style.display = 'none';
+  show('step3');
+}
+
+function redefinirSenha(e) {
+  e.preventDefault();
+  const nova = document.getElementById('novaSenha').value;
+  const confirmar = document.getElementById('confirmarNovaSenha').value;
+  const erroEl = document.getElementById('erro3');
+
+  if (nova.length < 8) {
+    erroEl.textContent = 'A senha deve ter no mínimo 8 caracteres.';
+    erroEl.style.display = 'block'; return;
+  }
+  if (nova !== confirmar) {
+    erroEl.textContent = 'As senhas não coincidem.';
+    erroEl.style.display = 'block'; return;
+  }
+
+  const cadastrados = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]');
+  const idx = cadastrados.findIndex(u => u.email === emailReset);
+  if (idx !== -1) {
+    cadastrados[idx].senha = nova;
+    localStorage.setItem('usuariosCadastrados', JSON.stringify(cadastrados));
+  }
+
+  ['localStorage','sessionStorage'].forEach(store => {
+    const raw = window[store].getItem('usuarioLogado');
+    if (!raw) return;
+    const u = JSON.parse(raw);
+    if (u.email === emailReset) {
+      u.senha = nova;
+      window[store].setItem('usuarioLogado', JSON.stringify(u));
+    }
+  });
+
+  localStorage.removeItem('resetCode');
+  show('step4');
+}
+
+lucide.createIcons();
+</script>
+</body>
+</html>
