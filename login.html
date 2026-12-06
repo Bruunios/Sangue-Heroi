@@ -21,32 +21,39 @@ tailwind.config = {
 [data-lucide]{display:inline-block;vertical-align:middle}
 input:focus { outline: none; }
 </style>
+<link rel="stylesheet" href="assets/fx.css">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('fx-anim');
+    setTimeout(function () { if (!window.FX) document.documentElement.classList.remove('fx-anim'); }, 3000);
+  }
+</script>
 </head>
-<body class="font-sans bg-white">
+<body class="font-sans bg-white" data-fx-page="auth">
 
-<div class="min-h-screen flex">
+<div class="min-h-screen flex" data-fx-intro>
   <!-- LEFT PANEL -->
-  <div class="hidden lg:flex lg:w-5/12 flex-col p-10 relative overflow-hidden" style="background:#111827">
-    <div class="absolute top-0 right-0 w-80 h-80 rounded-full" style="background:rgba(211,47,47,.12);transform:translate(30%,-30%)"></div>
-    <div class="absolute bottom-0 left-0 w-56 h-56 rounded-full" style="background:rgba(255,255,255,.04);transform:translate(-30%,30%)"></div>
+  <div data-fx-panel class="hidden lg:flex lg:w-5/12 flex-col p-10 relative overflow-hidden" style="background:#111827">
+    <div data-fx-blob class="absolute top-0 right-0 w-80 h-80 rounded-full" style="background:rgba(211,47,47,.12);transform:translate(30%,-30%)"></div>
+    <div data-fx-blob class="absolute bottom-0 left-0 w-56 h-56 rounded-full" style="background:rgba(255,255,255,.04);transform:translate(-30%,30%)"></div>
 
-    <div class="relative z-10">
+    <div class="relative z-10" data-fx-panel-item>
       <span class="font-display text-2xl text-white">Sangue <span class="text-primary">Herói</span></span>
     </div>
 
     <div class="flex-1 flex flex-col justify-center relative z-10">
-      <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background:rgba(211,47,47,.2)">
+      <div data-fx-panel-item class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style="background:rgba(211,47,47,.2)">
         <i data-lucide="heart-handshake" class="w-7 h-7 text-primary"></i>
       </div>
-      <h2 class="font-display text-3xl text-white mb-3">Bem-vindo de volta, Herói!</h2>
-      <p class="font-bold leading-relaxed mb-8" style="color:#9ca3af">Cada doação sua já salvou vidas.<br>Continue fazendo a diferença.</p>
-      <div class="grid grid-cols-3 gap-3">
+      <h2 data-fx-panel-item class="font-display text-3xl text-white mb-3">Bem-vindo de volta, Herói!</h2>
+      <p data-fx-panel-item class="font-bold leading-relaxed mb-8" style="color:#9ca3af">Cada doação sua já salvou vidas.<br>Continue fazendo a diferença.</p>
+      <div data-fx-panel-item class="grid grid-cols-3 gap-3">
         <div class="rounded-2xl p-4 text-center" style="background:rgba(255,255,255,.06)">
-          <p class="font-display text-2xl text-white">5K+</p>
+          <p class="font-display text-2xl text-white" data-count="5" data-suffix="K+">5K+</p>
           <p class="text-[10px] font-black uppercase tracking-widest mt-1" style="color:#6b7280">Doações</p>
         </div>
         <div class="rounded-2xl p-4 text-center" style="background:rgba(255,255,255,.06)">
-          <p class="font-display text-2xl text-white">2K+</p>
+          <p class="font-display text-2xl text-white" data-count="2" data-suffix="K+">2K+</p>
           <p class="text-[10px] font-black uppercase tracking-widest mt-1" style="color:#6b7280">Heróis</p>
         </div>
         <div class="rounded-2xl p-4 text-center" style="background:rgba(211,47,47,.2)">
@@ -56,22 +63,22 @@ input:focus { outline: none; }
       </div>
     </div>
 
-    <p class="text-xs font-bold relative z-10" style="color:#4b5563">© 2026 Sangue Herói</p>
+    <p data-fx-panel-item class="text-xs font-bold relative z-10" style="color:#4b5563">© 2026 Sangue Herói</p>
   </div>
 
   <!-- RIGHT PANEL -->
   <div class="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 bg-white">
-    <div class="lg:hidden mb-8 text-center">
+    <div data-fx-item class="lg:hidden mb-8 text-center">
       <span class="font-display text-2xl text-gray-900">Sangue <span class="text-primary">Herói</span></span>
     </div>
 
     <div class="w-full max-w-sm">
       <div class="mb-8">
-        <h1 class="font-display text-3xl text-gray-900 mb-1">Entrar</h1>
-        <p class="text-sm font-bold text-gray-400">Acesse sua conta e agende sua próxima doação</p>
+        <h1 data-fx-title class="font-display text-3xl text-gray-900 mb-1">Entrar</h1>
+        <p data-fx-item class="text-sm font-bold text-gray-400">Acesse sua conta e agende sua próxima doação</p>
       </div>
 
-      <form onsubmit="fazerLogin(event)" class="space-y-4">
+      <form data-fx-form onsubmit="fazerLogin(event)" class="space-y-4">
         <div>
           <label class="block text-[11px] font-black uppercase tracking-widest text-gray-500 mb-1.5">E-mail</label>
           <div class="relative">
@@ -118,7 +125,7 @@ input:focus { outline: none; }
         </button>
       </form>
 
-      <div class="mt-6 pt-6 border-t border-gray-100 text-center">
+      <div data-fx-item class="mt-6 pt-6 border-t border-gray-100 text-center">
         <p class="text-sm font-bold text-gray-500">Não tem uma conta? <a href="cadastro.html" class="text-primary font-black hover:underline">Cadastre-se grátis</a></p>
       </div>
     </div>
@@ -151,7 +158,7 @@ function fazerLogin(e) {
     sfx.save();
     const storage = lembrar ? localStorage : sessionStorage;
     storage.setItem('usuarioLogado', JSON.stringify(usuario));
-    window.location.href = 'home.html';
+    (window.FXgo ? FXgo('home.html') : (window.location.href = 'home.html'));
   } else {
     sfx.wrong();
     erro.style.display = 'block';
@@ -161,5 +168,9 @@ function fazerLogin(e) {
 
 lucide.createIcons();
 </script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/fx.js"></script>
 </body>
 </html>

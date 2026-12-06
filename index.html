@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <title>Sangue Herói — Doe Sangue, Salve Vidas</title>
+<title>Sangue Herói — Doe Sangue, Salve Vidas</title>
+<meta name="description" content="O Sangue Herói conecta você a hemocentros próximos, facilita o agendamento de doações e transforma cada gota em esperança.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -16,382 +17,366 @@ tailwind.config = {
 }
 </script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-<style>
-[data-lucide]{display:inline-block;vertical-align:middle}
-html{scroll-behavior:smooth}
-.fade-in{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
-.fade-in.visible{opacity:1;transform:translateY(0)}
-.faq-answer{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.faq-answer.open{max-height:400px}
-.pulse-dot{display:inline-block;width:8px;height:8px;background:#D32F2F;border-radius:50%;margin-right:6px;animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
-</style>
+<link rel="stylesheet" href="assets/fx.css">
+<link rel="stylesheet" href="assets/landing.css">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('fx-anim');
+    setTimeout(function () { if (!window.FX) document.documentElement.classList.remove('fx-anim'); }, 3000);
+  }
+</script>
 </head>
-<body class="font-sans bg-white text-gray-900 antialiased">
+<body class="font-sans bg-white text-gray-900 antialiased" data-fx-page="landing" data-fx-smooth="1">
 
 <!-- NAV -->
-<nav id="nav" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100 transition-shadow">
-  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href="index.html" class="flex items-center gap-2">
-      <i data-lucide="droplets" class="w-6 h-6 text-primary"></i>
-      <span class="font-display text-xl text-gray-900">Sangue <span class="text-primary">Herói</span></span>
+<nav id="nav" class="lp-nav fixed top-0 left-0 right-0 z-50">
+  <div class="wrap max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4" data-fx-intro>
+    <a href="index.html" class="lp-brand flex items-center gap-2 shrink-0">
+      <span class="lp-brand-drop"><i data-lucide="droplets" class="w-5 h-5"></i></span>
+      <span class="font-display text-xl">Sangue <span class="text-primary lp-brand-accent">Herói</span></span>
     </a>
-    <div class="hidden md:flex items-center gap-7">
-      <a href="#como-funciona" class="text-sm font-bold text-gray-500 hover:text-primary transition-colors">Como Funciona</a>
-      <a href="#tipos" class="text-sm font-bold text-gray-500 hover:text-primary transition-colors">Tipos Sanguíneos</a>
-      <a href="#beneficios" class="text-sm font-bold text-gray-500 hover:text-primary transition-colors">Benefícios</a>
-      <a href="#faq" class="text-sm font-bold text-gray-500 hover:text-primary transition-colors">FAQ</a>
+    <div class="hidden md:flex items-center gap-1 lp-links">
+      <a href="#como-funciona" class="lp-link">Como Funciona</a>
+      <a href="#tipos" class="lp-link">Tipos Sanguíneos</a>
+      <a href="#beneficios" class="lp-link">Benefícios</a>
+      <a href="#faq" class="lp-link">FAQ</a>
     </div>
-    <div class="flex items-center gap-3">
-      <a href="login.html" class="text-sm font-black text-gray-700 hover:text-primary transition-colors">Entrar</a>
-      <a href="cadastro.html" class="bg-primary hover:bg-primary-dark text-white text-sm font-black px-5 py-2.5 rounded-xl transition-colors">Cadastre-se</a>
+    <div class="flex items-center gap-2">
+      <a href="login.html" class="lp-login hidden sm:inline-flex">Entrar</a>
+      <a href="cadastro.html" class="lp-btn lp-btn-sm" data-magnetic>Cadastre-se</a>
+      <button class="lp-burger md:hidden" id="lpBurger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
     </div>
+  </div>
+  <div class="lp-mobile md:hidden" id="lpMobile">
+    <a href="#como-funciona">Como Funciona</a>
+    <a href="#tipos">Tipos Sanguíneos</a>
+    <a href="#beneficios">Benefícios</a>
+    <a href="#faq">FAQ</a>
+    <a href="login.html" class="lp-mobile-login">Entrar</a>
   </div>
 </nav>
 
 <!-- HERO -->
-<section class="relative min-h-screen flex items-center pt-16 overflow-hidden" style="background:linear-gradient(135deg,#B71C1C 0%,#D32F2F 50%,#EF5350 100%)">
-  <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle at 20% 50%,#fff 1px,transparent 1px),radial-gradient(circle at 80% 20%,#fff 1px,transparent 1px);background-size:40px 40px"></div>
-  <div class="relative max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-12 items-center">
-    <div>
-      <div class="inline-flex items-center gap-2 bg-white/20 text-white text-xs font-black px-4 py-2 rounded-full mb-6">
-        <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+<section class="lp-hero" id="topo">
+  <div class="lp-hero-bg" aria-hidden="true">
+    <span class="lp-cell" style="--s:120px;left:6%;top:18%"></span>
+    <span class="lp-cell" style="--s:60px;left:44%;top:12%"></span>
+    <span class="lp-cell" style="--s:180px;left:78%;top:64%"></span>
+    <span class="lp-cell" style="--s:46px;left:30%;top:78%"></span>
+    <span class="lp-cell" style="--s:90px;left:92%;top:8%"></span>
+    <span class="lp-cell" style="--s:34px;left:58%;top:86%"></span>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 w-full grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-6 items-center" data-fx-intro>
+    <div class="lp-hero-copy">
+      <div class="lp-chip" data-hero-item>
+        <span class="lp-chip-dot"></span>
         Plataforma de Doação de Sangue
       </div>
-      <h1 class="font-display text-5xl md:text-6xl text-white leading-tight mb-5">
-        Doe Sangue,<br>Seja um <span class="underline decoration-white/40 decoration-4">Herói</span>
+      <h1 class="lp-title font-display">
+        <span class="fx-line"><span class="fx-in">Doe Sangue,</span></span>
+        <span class="fx-line"><span class="fx-in">Seja um <span class="lp-title-accent">Herói<svg class="lp-underline" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14C40 6 90 4 197 10"/></svg></span></span></span>
       </h1>
-      <p class="text-white/80 font-bold text-lg leading-relaxed mb-8 max-w-md">
+      <p class="lp-sub" data-hero-item>
         O Sangue Herói conecta você a hemocentros próximos, facilita o agendamento de doações e transforma cada gota em esperança para quem precisa.
       </p>
-      <div class="flex flex-wrap gap-4">
-        <a href="cadastro.html" class="bg-white text-primary font-black text-sm px-7 py-3.5 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-2">
-          <i data-lucide="user-plus" class="w-4 h-4"></i>
+      <div class="flex flex-wrap gap-3" data-hero-item>
+        <a href="cadastro.html" class="lp-btn lp-btn-white" data-magnetic>
+          <i data-lucide="user-plus" class="w-5 h-5"></i>
           Quero Doar
         </a>
-        <a href="#como-funciona" class="border-2 border-white/50 text-white font-black text-sm px-7 py-3.5 rounded-xl hover:border-white/80 transition-colors flex items-center gap-2">
-          <i data-lucide="play-circle" class="w-4 h-4"></i>
+        <a href="#como-funciona" class="lp-btn lp-btn-ghost">
+          <i data-lucide="play-circle" class="w-5 h-5"></i>
           Como Funciona
         </a>
       </div>
     </div>
-    <div class="hidden md:flex justify-center">
-      <div class="relative">
-        <div class="w-72 h-72 rounded-full bg-white/10 flex items-center justify-center">
-          <div class="w-52 h-52 rounded-full bg-white/15 flex items-center justify-center">
-            <i data-lucide="droplets" class="w-28 h-28 text-white opacity-80"></i>
+
+    <div class="lp-hero-visual" aria-hidden="true">
+      <div class="lp-drop-wrap">
+        <div class="lp-ring"></div>
+        <div class="lp-ring lp-ring-2"></div>
+        <svg class="lp-drop" viewBox="0 0 200 250">
+          <defs>
+            <clipPath id="dropClip"><path d="M100 6C100 6 18 104 18 158 18 208 55 244 100 244S182 208 182 158C182 104 100 6 100 6Z"/></clipPath>
+            <linearGradient id="dropFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#8e0f14"/>
+            </linearGradient>
+          </defs>
+          <path d="M100 6C100 6 18 104 18 158 18 208 55 244 100 244S182 208 182 158C182 104 100 6 100 6Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
+          <g clip-path="url(#dropClip)">
+            <g class="lp-liquid">
+              <path class="lp-wave lp-wave-back" d="M-200 120 Q-150 100 -100 120 T0 120 T100 120 T200 120 T300 120 T400 120 V260 H-200Z" fill="#ff8a80" opacity=".55"/>
+              <path class="lp-wave lp-wave-front" d="M-200 126 Q-150 146 -100 126 T0 126 T100 126 T200 126 T300 126 T400 126 V260 H-200Z" fill="url(#dropFill)"/>
+            </g>
+            <polyline class="lp-drop-ecg" points="0,178 62,178 74,156 88,204 102,140 116,194 126,178 200,178"/>
+          </g>
+          <path d="M58 170c0-24 14-40 30-44" stroke="rgba(255,255,255,.5)" stroke-width="7" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="lp-float lp-float-1">
+          <div class="lp-float-ico"><i data-lucide="droplets" class="w-5 h-5"></i></div>
+          <div>
+            <p class="lp-float-lbl">Doações</p>
+            <p class="lp-float-val"><span data-count="5" data-suffix="K+">5K+</span></p>
           </div>
         </div>
-        <div class="absolute -top-4 -right-4 bg-white rounded-2xl px-4 py-3 shadow-xl">
-          <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-0.5">Doações</p>
-          <p class="font-display text-2xl text-primary">5K+</p>
-        </div>
-        <div class="absolute -bottom-4 -left-4 bg-white rounded-2xl px-4 py-3 shadow-xl">
-          <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-0.5">Heróis</p>
-          <p class="font-display text-2xl text-primary">2K+</p>
+        <div class="lp-float lp-float-2">
+          <div class="lp-float-ico lp-float-ico-dark"><i data-lucide="heart" class="w-5 h-5"></i></div>
+          <div>
+            <p class="lp-float-lbl">Heróis</p>
+            <p class="lp-float-val"><span data-count="2" data-suffix="K+">2K+</span></p>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="absolute bottom-0 left-0 right-0 h-16 bg-white" style="clip-path:ellipse(55% 100% at 50% 100%)"></div>
+
+  <svg class="lp-hero-ecg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70H360L380 70L398 30L420 108L444 8L466 96L482 70H900L918 70L934 40L952 100L972 22L990 90L1004 70H1440"/>
+  </svg>
+  <a href="#stats" class="lp-scroll" aria-label="Rolar para baixo"><span></span></a>
 </section>
 
+<!-- FAIXA -->
+<div class="lp-marquee" aria-hidden="true">
+  <div class="lp-marquee-track">
+    <span>Doe sangue</span><i></i><span>Salve vidas</span><i></i><span>Seja um herói</span><i></i>
+    <span>Doe sangue</span><i></i><span>Salve vidas</span><i></i><span>Seja um herói</span><i></i>
+    <span>Doe sangue</span><i></i><span>Salve vidas</span><i></i><span>Seja um herói</span><i></i>
+  </div>
+</div>
+
 <!-- STATS -->
-<section class="bg-white py-16">
-  <div class="max-w-5xl mx-auto px-6">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-      <div class="fade-in text-center p-6 rounded-2xl bg-gray-50 border border-gray-100">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="building-2" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div class="font-display text-3xl text-gray-900 mb-1">100+</div>
-        <div class="text-xs font-black uppercase tracking-widest text-gray-400">Hemocentros</div>
+<section class="py-16 sm:py-20 bg-white" id="stats">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5" data-reveal-kids>
+      <div class="lp-stat" data-tilt>
+        <div class="lp-stat-ico"><i data-lucide="building-2" class="w-6 h-6"></i></div>
+        <div class="lp-stat-val font-display"><span data-count="100" data-suffix="+">100+</span></div>
+        <div class="lp-stat-lbl">Hemocentros</div>
       </div>
-      <div class="fade-in text-center p-6 rounded-2xl bg-gray-50 border border-gray-100">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="users" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div class="font-display text-3xl text-gray-900 mb-1">2K+</div>
-        <div class="text-xs font-black uppercase tracking-widest text-gray-400">Doadores</div>
+      <div class="lp-stat" data-tilt>
+        <div class="lp-stat-ico"><i data-lucide="users" class="w-6 h-6"></i></div>
+        <div class="lp-stat-val font-display"><span data-count="2" data-suffix="K+">2K+</span></div>
+        <div class="lp-stat-lbl">Doadores</div>
       </div>
-      <div class="fade-in text-center p-6 rounded-2xl bg-gray-50 border border-gray-100">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="syringe" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div class="font-display text-3xl text-gray-900 mb-1">5K+</div>
-        <div class="text-xs font-black uppercase tracking-widest text-gray-400">Doações</div>
+      <div class="lp-stat" data-tilt>
+        <div class="lp-stat-ico"><i data-lucide="syringe" class="w-6 h-6"></i></div>
+        <div class="lp-stat-val font-display"><span data-count="5" data-suffix="K+">5K+</span></div>
+        <div class="lp-stat-lbl">Doações</div>
       </div>
-      <div class="fade-in text-center p-6 rounded-2xl bg-gray-50 border border-gray-100">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="heart" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div class="font-display text-3xl text-gray-900 mb-1">4</div>
-        <div class="text-xs font-black uppercase tracking-widest text-gray-400">Vidas por doação</div>
+      <div class="lp-stat lp-stat-red" data-tilt>
+        <div class="lp-stat-ico"><i data-lucide="heart" class="w-6 h-6"></i></div>
+        <div class="lp-stat-val font-display"><span data-count="4">4</span></div>
+        <div class="lp-stat-lbl">Vidas por doação</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- COMO FUNCIONA -->
-<section id="como-funciona" class="py-20 bg-slate-50">
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-14">
-      <p class="text-xs font-black uppercase tracking-widest text-primary mb-3">Passo a passo</p>
-      <h2 class="font-display text-4xl text-gray-900 mb-4">Como funciona?</h2>
-      <p class="text-gray-500 font-bold max-w-md mx-auto">Em poucos passos você pode agendar sua doação e ajudar a salvar vidas.</p>
+<section id="como-funciona" class="py-20 sm:py-28 bg-slate-50 lp-steps-sec">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16">
+    <div class="lp-steps-head">
+      <p class="lp-eyebrow" data-reveal>Passo a passo</p>
+      <h2 class="lp-h2 font-display" data-split>Como funciona?</h2>
+      <p class="lp-lead" data-reveal>Em poucos passos você pode agendar sua doação e ajudar a salvar vidas.</p>
+      <div class="lp-steps-big font-display" aria-hidden="true"><span id="stepBig">01</span><small>/04</small></div>
     </div>
-    <div class="grid md:grid-cols-4 gap-6">
-      <div class="fade-in relative bg-white rounded-2xl border border-gray-100 p-7 shadow-sm">
-        <span class="absolute -top-3 left-6 bg-primary text-white font-display text-xs px-3 py-1 rounded-full">01</span>
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5 mt-2">
-          <i data-lucide="user-plus" class="w-6 h-6 text-primary"></i>
+    <div class="lp-steps">
+      <div class="lp-steps-line"><span class="lp-steps-fill"></span></div>
+      <div class="lp-step">
+        <div class="lp-step-ico"><i data-lucide="user-plus" class="w-6 h-6"></i></div>
+        <div class="lp-step-body">
+          <span class="lp-step-num">01</span>
+          <h3 class="font-display">Cadastre-se</h3>
+          <p>Crie sua conta gratuitamente e preencha seu perfil com informações básicas de saúde.</p>
         </div>
-        <h3 class="font-display text-xl text-gray-900 mb-2">Cadastre-se</h3>
-        <p class="text-sm font-bold text-gray-400 leading-relaxed">Crie sua conta gratuitamente e preencha seu perfil com informações básicas de saúde.</p>
       </div>
-      <div class="fade-in relative bg-white rounded-2xl border border-gray-100 p-7 shadow-sm">
-        <span class="absolute -top-3 left-6 bg-primary text-white font-display text-xs px-3 py-1 rounded-full">02</span>
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5 mt-2">
-          <i data-lucide="map-pin" class="w-6 h-6 text-primary"></i>
+      <div class="lp-step">
+        <div class="lp-step-ico"><i data-lucide="map-pin" class="w-6 h-6"></i></div>
+        <div class="lp-step-body">
+          <span class="lp-step-num">02</span>
+          <h3 class="font-display">Encontre um Hemocentro</h3>
+          <p>Use o mapa interativo para localizar o hemocentro mais próximo de você.</p>
         </div>
-        <h3 class="font-display text-xl text-gray-900 mb-2">Encontre um Hemocentro</h3>
-        <p class="text-sm font-bold text-gray-400 leading-relaxed">Use o mapa interativo para localizar o hemocentro mais próximo de você.</p>
       </div>
-      <div class="fade-in relative bg-white rounded-2xl border border-gray-100 p-7 shadow-sm">
-        <span class="absolute -top-3 left-6 bg-primary text-white font-display text-xs px-3 py-1 rounded-full">03</span>
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5 mt-2">
-          <i data-lucide="calendar-check" class="w-6 h-6 text-primary"></i>
+      <div class="lp-step">
+        <div class="lp-step-ico"><i data-lucide="calendar-check" class="w-6 h-6"></i></div>
+        <div class="lp-step-body">
+          <span class="lp-step-num">03</span>
+          <h3 class="font-display">Agende sua Doação</h3>
+          <p>Escolha o melhor dia e horário para sua doação diretamente pelo site.</p>
         </div>
-        <h3 class="font-display text-xl text-gray-900 mb-2">Agende sua Doação</h3>
-        <p class="text-sm font-bold text-gray-400 leading-relaxed">Escolha o melhor dia e horário para sua doação diretamente pelo site.</p>
       </div>
-      <div class="fade-in relative bg-white rounded-2xl border border-gray-100 p-7 shadow-sm">
-        <span class="absolute -top-3 left-6 bg-primary text-white font-display text-xs px-3 py-1 rounded-full">04</span>
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5 mt-2">
-          <i data-lucide="award" class="w-6 h-6 text-primary"></i>
+      <div class="lp-step">
+        <div class="lp-step-ico"><i data-lucide="award" class="w-6 h-6"></i></div>
+        <div class="lp-step-body">
+          <span class="lp-step-num">04</span>
+          <h3 class="font-display">Seja um Herói</h3>
+          <p>Doe sangue e acompanhe seu histórico, conquiste badges e inspire outros a doar.</p>
         </div>
-        <h3 class="font-display text-xl text-gray-900 mb-2">Seja um Herói</h3>
-        <p class="text-sm font-bold text-gray-400 leading-relaxed">Doe sangue e acompanhe seu histórico, conquiste badges e inspire outros a doar.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- TIPOS SANGUÍNEOS -->
-<section id="tipos" class="py-20 bg-white">
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-14">
-      <p class="text-xs font-black uppercase tracking-widest text-primary mb-3">Saiba mais</p>
-      <h2 class="font-display text-4xl text-gray-900 mb-4">Tipos Sanguíneos</h2>
-      <p class="text-gray-500 font-bold max-w-md mx-auto">Conheça os tipos sanguíneos e suas compatibilidades para doação.</p>
+<section id="tipos" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <p class="lp-eyebrow" data-reveal>Saiba mais</p>
+      <h2 class="lp-h2 font-display" data-split>Tipos Sanguíneos</h2>
+      <p class="lp-lead" data-reveal>Conheça os tipos sanguíneos e suas compatibilidades para doação.</p>
     </div>
-    <div class="grid grid-cols-4 md:grid-cols-8 gap-3 mb-8">
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">A+</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">34%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">A-</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">6%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">B+</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">8%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">B-</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">2%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">AB+</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">3%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-red-50 border-2 border-red-100 rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-primary mb-1">AB-</div>
-        <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest">1%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-primary rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-white mb-1">O+</div>
-        <div class="text-[10px] font-black text-white/60 uppercase tracking-widest">36%</div>
-      </div>
-      <div class="fade-in col-span-1 bg-primary rounded-2xl p-4 text-center">
-        <div class="font-display text-2xl text-white mb-1">O-</div>
-        <div class="text-[10px] font-black text-white/60 uppercase tracking-widest">9%</div>
-      </div>
+
+    <p class="lp-types-hint" data-reveal><i data-lucide="pointer" class="w-4 h-4"></i><span id="typesHint">Toque em um tipo para ver para quem ele pode doar</span></p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-10" id="typesGrid">
+      <button class="lp-type" data-type="A+" data-pct="34"><span class="lp-type-fill"></span><span class="lp-type-name font-display">A+</span><span class="lp-type-pct"><span data-count="34" data-suffix="%">34%</span></span></button>
+      <button class="lp-type" data-type="A-" data-pct="6"><span class="lp-type-fill"></span><span class="lp-type-name font-display">A-</span><span class="lp-type-pct"><span data-count="6" data-suffix="%">6%</span></span></button>
+      <button class="lp-type" data-type="B+" data-pct="8"><span class="lp-type-fill"></span><span class="lp-type-name font-display">B+</span><span class="lp-type-pct"><span data-count="8" data-suffix="%">8%</span></span></button>
+      <button class="lp-type" data-type="B-" data-pct="2"><span class="lp-type-fill"></span><span class="lp-type-name font-display">B-</span><span class="lp-type-pct"><span data-count="2" data-suffix="%">2%</span></span></button>
+      <button class="lp-type" data-type="AB+" data-pct="3"><span class="lp-type-fill"></span><span class="lp-type-name font-display">AB+</span><span class="lp-type-pct"><span data-count="3" data-suffix="%">3%</span></span></button>
+      <button class="lp-type" data-type="AB-" data-pct="1"><span class="lp-type-fill"></span><span class="lp-type-name font-display">AB-</span><span class="lp-type-pct"><span data-count="1" data-suffix="%">1%</span></span></button>
+      <button class="lp-type" data-type="O+" data-pct="36"><span class="lp-type-fill"></span><span class="lp-type-name font-display">O+</span><span class="lp-type-pct"><span data-count="36" data-suffix="%">36%</span></span></button>
+      <button class="lp-type" data-type="O-" data-pct="9"><span class="lp-type-fill"></span><span class="lp-type-name font-display">O-</span><span class="lp-type-pct"><span data-count="9" data-suffix="%">9%</span></span></button>
     </div>
-    <div class="grid md:grid-cols-2 gap-5">
-      <div class="fade-in bg-red-50 border border-red-100 rounded-2xl p-6">
+
+    <div class="grid md:grid-cols-2 gap-5" data-reveal-kids>
+      <div class="lp-uni" data-tilt>
         <div class="flex items-center gap-3 mb-3">
-          <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-            <i data-lucide="heart" class="w-5 h-5 text-white"></i>
-          </div>
-          <h3 class="font-display text-xl text-gray-900">Doador Universal</h3>
+          <div class="lp-uni-ico"><i data-lucide="heart" class="w-6 h-6"></i></div>
+          <h3 class="font-display text-xl">Doador Universal</h3>
         </div>
-        <p class="text-sm font-bold text-gray-500 leading-relaxed">O tipo <strong class="text-gray-800">O-</strong> é considerado doador universal — pode doar para todos os tipos sanguíneos. Já o <strong class="text-gray-800">O+</strong> pode doar para todos os tipos positivos.</p>
+        <p>O tipo <strong>O-</strong> é considerado doador universal — pode doar para todos os tipos sanguíneos. Já o <strong>O+</strong> pode doar para todos os tipos positivos.</p>
       </div>
-      <div class="fade-in bg-blue-50 border border-blue-100 rounded-2xl p-6">
+      <div class="lp-uni lp-uni-dark" data-tilt>
         <div class="flex items-center gap-3 mb-3">
-          <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
-            <i data-lucide="crown" class="w-5 h-5 text-white"></i>
-          </div>
-          <h3 class="font-display text-xl text-gray-900">Receptor Universal</h3>
+          <div class="lp-uni-ico"><i data-lucide="crown" class="w-6 h-6"></i></div>
+          <h3 class="font-display text-xl">Receptor Universal</h3>
         </div>
-        <p class="text-sm font-bold text-gray-500 leading-relaxed">O tipo <strong class="text-gray-800">AB+</strong> é receptor universal — pode receber sangue de qualquer tipo. É o mais raro, representando apenas 3% da população brasileira.</p>
+        <p>O tipo <strong>AB+</strong> é receptor universal — pode receber sangue de qualquer tipo. É o mais raro, representando apenas 3% da população brasileira.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- BENEFÍCIOS -->
-<section id="beneficios" class="py-20 bg-slate-50">
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="text-center mb-14">
-      <p class="text-xs font-black uppercase tracking-widest text-primary mb-3">Por que doar?</p>
-      <h2 class="font-display text-4xl text-gray-900 mb-4">Benefícios da Doação</h2>
-      <p class="text-gray-500 font-bold max-w-md mx-auto">Doar sangue faz bem para quem recebe e para quem doa. Confira os principais benefícios.</p>
+<section id="beneficios" class="py-20 sm:py-28 bg-slate-50 relative overflow-hidden">
+  <div class="lp-bg-word font-display" aria-hidden="true" data-speed="-0.3">DOE</div>
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <p class="lp-eyebrow" data-reveal>Por que doar?</p>
+      <h2 class="lp-h2 font-display" data-split>Benefícios da Doação</h2>
+      <p class="lp-lead" data-reveal>Doar sangue faz bem para quem recebe e para quem doa. Confira os principais benefícios.</p>
     </div>
-    <div class="grid md:grid-cols-3 gap-5">
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="heart-handshake" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Salva até 4 vidas</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">Cada doação pode ser separada em componentes e beneficiar até 4 pessoas diferentes.</p>
-        </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" id="benefits">
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="heart-handshake" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Salva até 4 vidas</h3>
+        <p>Cada doação pode ser separada em componentes e beneficiar até 4 pessoas diferentes.</p>
       </div>
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="stethoscope" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Check-up gratuito</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">Antes de cada doação, você passa por uma triagem com aferição de pressão, temperatura e exames.</p>
-        </div>
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Check-up gratuito</h3>
+        <p>Antes de cada doação, você passa por uma triagem com aferição de pressão, temperatura e exames.</p>
       </div>
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="refresh-cw" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Renovação celular</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">O corpo repõe o sangue doado em poucas semanas, estimulando a produção de células novas.</p>
-        </div>
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="refresh-cw" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Renovação celular</h3>
+        <p>O corpo repõe o sangue doado em poucas semanas, estimulando a produção de células novas.</p>
       </div>
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="flask-conical" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Exames gratuitos</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">Seu sangue é testado para hepatite B e C, HIV, sífilis e outros — tudo gratuitamente.</p>
-        </div>
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="flask-conical" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Exames gratuitos</h3>
+        <p>Seu sangue é testado para hepatite B e C, HIV, sífilis e outros — tudo gratuitamente.</p>
       </div>
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="smile" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Bem-estar emocional</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">Estudos mostram que a doação libera endorfinas e gera sensação de propósito e felicidade.</p>
-        </div>
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="smile" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Bem-estar emocional</h3>
+        <p>Estudos mostram que a doação libera endorfinas e gera sensação de propósito e felicidade.</p>
       </div>
-      <div class="fade-in bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex gap-4 items-start">
-        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="medal" class="w-6 h-6 text-primary"></i>
-        </div>
-        <div>
-          <h3 class="font-display text-lg text-gray-900 mb-1">Reconhecimento</h3>
-          <p class="text-sm font-bold text-gray-400 leading-relaxed">No Sangue Herói, você ganha badges, acompanha seu histórico e faz parte de uma comunidade de heróis.</p>
-        </div>
+      <div class="lp-ben" data-tilt>
+        <div class="lp-ben-ico"><i data-lucide="medal" class="w-6 h-6"></i></div>
+        <h3 class="font-display">Reconhecimento</h3>
+        <p>No Sangue Herói, você ganha badges, acompanha seu histórico e faz parte de uma comunidade de heróis.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section id="faq" class="py-20 bg-white">
-  <div class="max-w-3xl mx-auto px-6">
-    <div class="text-center mb-14">
-      <p class="text-xs font-black uppercase tracking-widest text-primary mb-3">Dúvidas</p>
-      <h2 class="font-display text-4xl text-gray-900 mb-4">Perguntas Frequentes</h2>
-      <p class="text-gray-500 font-bold">Tudo que você precisa saber antes de fazer sua primeira doação.</p>
+<section id="faq" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-3xl mx-auto px-5 sm:px-6">
+    <div class="text-center mb-12">
+      <p class="lp-eyebrow" data-reveal>Dúvidas</p>
+      <h2 class="lp-h2 font-display" data-split>Perguntas Frequentes</h2>
+      <p class="lp-lead" data-reveal>Tudo que você precisa saber antes de fazer sua primeira doação.</p>
     </div>
-    <div class="space-y-3">
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+    <div class="space-y-3" data-reveal-kids>
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>Quais são os requisitos para doar sangue?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">Para doar sangue você precisa ter entre 16 e 69 anos, pesar mais de 50kg, estar em boas condições de saúde, ter dormido pelo menos 6 horas nas últimas 24 horas e não estar em jejum. Menores de 18 anos precisam de autorização dos responsáveis.</p>
-        </div>
+        <div class="faq-answer"><p>Para doar sangue você precisa ter entre 16 e 69 anos, pesar mais de 50kg, estar em boas condições de saúde, ter dormido pelo menos 6 horas nas últimas 24 horas e não estar em jejum. Menores de 18 anos precisam de autorização dos responsáveis.</p></div>
       </div>
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>Com que frequência posso doar?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">Homens podem doar a cada 60 dias, com no máximo 4 doações por ano. Mulheres podem doar a cada 90 dias, com no máximo 3 doações anuais. Esses intervalos são necessários para que o corpo reponha o sangue doado.</p>
-        </div>
+        <div class="faq-answer"><p>Homens podem doar a cada 60 dias, com no máximo 4 doações por ano. Mulheres podem doar a cada 90 dias, com no máximo 3 doações anuais. Esses intervalos são necessários para que o corpo reponha o sangue doado.</p></div>
       </div>
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>A doação de sangue dói?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">A dor é mínima — apenas uma picada de agulha no início. O procedimento todo dura cerca de 10 minutos e é realizado por profissionais qualificados em ambiente seguro e confortável.</p>
-        </div>
+        <div class="faq-answer"><p>A dor é mínima — apenas uma picada de agulha no início. O procedimento todo dura cerca de 10 minutos e é realizado por profissionais qualificados em ambiente seguro e confortável.</p></div>
       </div>
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>Preciso estar em jejum para doar?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">Não! Na verdade, é recomendado que você se alimente bem antes da doação. Evite apenas alimentos gordurosos nas 3 horas anteriores. Após a doação, será oferecido um lanche para recuperação.</p>
-        </div>
+        <div class="faq-answer"><p>Não! Na verdade, é recomendado que você se alimente bem antes da doação. Evite apenas alimentos gordurosos nas 3 horas anteriores. Após a doação, será oferecido um lanche para recuperação.</p></div>
       </div>
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>Quem tem tatuagem pode doar sangue?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">Sim, mas é necessário esperar 6 meses após a realização da tatuagem. Esse período é necessário para garantir a segurança do sangue doado. A mesma regra se aplica a piercings.</p>
-        </div>
+        <div class="faq-answer"><p>Sim, mas é necessário esperar 6 meses após a realização da tatuagem. Esse período é necessário para garantir a segurança do sangue doado. A mesma regra se aplica a piercings.</p></div>
       </div>
-      <div class="faq-item border border-gray-100 rounded-2xl overflow-hidden">
-        <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-5 text-left font-black text-gray-800 hover:bg-gray-50 transition-colors">
+      <div class="lp-faq">
+        <button onclick="toggleFaq(this)" class="lp-faq-q">
           <span>O que é o app Sangue Herói?</span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 shrink-0 transition-transform faq-arrow"></i>
+          <span class="lp-faq-icon" aria-hidden="true"></span>
         </button>
-        <div class="faq-answer">
-          <p class="px-6 pb-5 text-sm font-bold text-gray-500 leading-relaxed">O Sangue Herói é uma plataforma criada para facilitar e incentivar a doação de sangue. Com ele, você encontra hemocentros próximos, agenda doações, acompanha seu histórico, participa de quizzes educativos e faz parte de uma comunidade de doadores.</p>
-        </div>
+        <div class="faq-answer"><p>O Sangue Herói é uma plataforma criada para facilitar e incentivar a doação de sangue. Com ele, você encontra hemocentros próximos, agenda doações, acompanha seu histórico, participa de quizzes educativos e faz parte de uma comunidade de doadores.</p></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- CTA FINAL -->
-<section class="py-24 bg-slate-50">
-  <div class="max-w-3xl mx-auto px-6 text-center">
-    <div class="inline-flex items-center gap-2 text-primary text-xs font-black px-4 py-2 rounded-full bg-red-50 mb-6">
-      <span class="pulse-dot"></span>
+<section class="lp-cta">
+  <svg class="lp-cta-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+  <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-6 text-center">
+    <div class="lp-chip mx-auto" data-reveal>
+      <span class="lp-chip-dot"></span>
       Faça a diferença
     </div>
-    <h2 class="font-display text-4xl md:text-5xl text-gray-900 mb-5">Pronto para ser um Herói?</h2>
-    <p class="text-gray-500 font-bold text-lg mb-8 max-w-xl mx-auto leading-relaxed">Cada doação conta. Cadastre-se agora, encontre um hemocentro próximo e ajude a salvar vidas. É rápido, seguro e indolor.</p>
-    <div class="flex flex-wrap justify-center gap-4">
-      <a href="cadastro.html" class="bg-primary hover:bg-primary-dark text-white font-black text-sm px-8 py-4 rounded-xl transition-colors flex items-center gap-2">
-        <i data-lucide="user-plus" class="w-4 h-4"></i>
+    <h2 class="lp-cta-title font-display" data-split>Pronto para ser um Herói?</h2>
+    <p class="lp-cta-sub" data-reveal>Cada doação conta. Cadastre-se agora, encontre um hemocentro próximo e ajude a salvar vidas. É rápido, seguro e indolor.</p>
+    <div class="flex flex-wrap justify-center gap-3" data-reveal>
+      <a href="cadastro.html" class="lp-btn lp-btn-white" data-magnetic data-hearts>
+        <i data-lucide="user-plus" class="w-5 h-5"></i>
         Cadastre-se Gratuitamente
       </a>
-      <a href="#como-funciona" class="border-2 border-gray-200 text-gray-700 font-black text-sm px-8 py-4 rounded-xl hover:border-gray-300 transition-colors flex items-center gap-2">
-        <i data-lucide="info" class="w-4 h-4"></i>
+      <a href="#como-funciona" class="lp-btn lp-btn-ghost">
+        <i data-lucide="info" class="w-5 h-5"></i>
         Saiba mais
       </a>
     </div>
@@ -399,53 +384,67 @@ html{scroll-behavior:smooth}
 </section>
 
 <!-- FOOTER -->
-<footer class="bg-gray-900 text-white py-12">
-  <div class="max-w-6xl mx-auto px-6">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 pb-8 border-b border-white/10">
-      <div class="flex items-center gap-2">
-        <i data-lucide="droplets" class="w-6 h-6 text-primary"></i>
-        <span class="font-display text-xl">Sangue <span class="text-primary">Herói</span></span>
+<footer class="lp-footer">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-10 border-b border-white/10">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="droplets" class="w-6 h-6 text-primary"></i>
+          <span class="font-display text-xl">Sangue <span class="text-primary">Herói</span></span>
+        </div>
+        <p class="text-gray-400 font-bold text-sm">Doe sangue, salve vidas.</p>
       </div>
-      <p class="text-white/50 font-bold text-sm">Doe sangue, salve vidas.</p>
-      <div class="flex items-center gap-6">
-        <a href="#como-funciona" class="text-sm font-bold text-white/50 hover:text-white transition-colors">Como Funciona</a>
-        <a href="#tipos" class="text-sm font-bold text-white/50 hover:text-white transition-colors">Tipos Sanguíneos</a>
-        <a href="#beneficios" class="text-sm font-bold text-white/50 hover:text-white transition-colors">Benefícios</a>
-        <a href="#faq" class="text-sm font-bold text-white/50 hover:text-white transition-colors">FAQ</a>
+      <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold">
+        <a href="#como-funciona" class="lp-foot-link">Como Funciona</a>
+        <a href="#tipos" class="lp-foot-link">Tipos Sanguíneos</a>
+        <a href="#beneficios" class="lp-foot-link">Benefícios</a>
+        <a href="#faq" class="lp-foot-link">FAQ</a>
+        <a href="privacidade.html" class="lp-foot-link">Privacidade</a>
+        <a href="termos.html" class="lp-foot-link">Termos</a>
       </div>
     </div>
-    <p class="text-center text-white/30 text-sm font-bold">© 2026 Sangue Herói. Projeto de impacto social. Todos os direitos reservados.</p>
+    <div class="lp-foot-word font-display" aria-hidden="true"><span>Sangue</span> <span class="text-primary">Herói</span></div>
+    <p class="text-center text-gray-500 text-xs font-bold pt-6">© 2026 Sangue Herói. Projeto de impacto social. Todos os direitos reservados.</p>
   </div>
 </footer>
 
 <script>
 lucide.createIcons();
 
-// FAQ toggle
+// FAQ (abre um por vez; a animação de altura fica com o GSAP quando disponível)
 function toggleFaq(btn) {
+  const item = btn.parentElement;
   const answer = btn.nextElementSibling;
-  const arrow = btn.querySelector('.faq-arrow');
   const isOpen = answer.classList.contains('open');
   document.querySelectorAll('.faq-answer.open').forEach(el => {
     el.classList.remove('open');
-    el.previousElementSibling.querySelector('.faq-arrow').style.transform = '';
+    el.parentElement.classList.remove('is-open');
+    if (window.gsap) gsap.to(el, { height: 0, duration: 0.5, ease: 'expo.out' });
   });
   if (!isOpen) {
     answer.classList.add('open');
-    arrow.style.transform = 'rotate(180deg)';
+    item.classList.add('is-open');
+    if (window.gsap) gsap.fromTo(answer, { height: 0 }, { height: 'auto', duration: 0.6, ease: 'expo.out', onComplete: () => window.ScrollTrigger && ScrollTrigger.refresh() });
   }
 }
 
-// Fade-in on scroll
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.15 });
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-// Nav shadow on scroll
-window.addEventListener('scroll', () => {
-  document.getElementById('nav').style.boxShadow = window.scrollY > 20 ? '0 2px 20px rgba(0,0,0,.08)' : '';
-});
+// Menu do celular
+(function () {
+  const b = document.getElementById('lpBurger'), m = document.getElementById('lpMobile');
+  function set(open) {
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    m.classList.toggle('open', open);
+    document.getElementById('nav').classList.toggle('menu-open', open);
+  }
+  b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true'));
+  m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => set(false)));
+})();
 </script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/landing.js"></script>
+<script src="assets/fx.js"></script>
 </body>
 </html>

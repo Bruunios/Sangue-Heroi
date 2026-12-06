@@ -21,25 +21,32 @@ tailwind.config = {
 [data-lucide]{display:inline-block;vertical-align:middle}
 input:focus,select:focus{outline:none}
 </style>
+<link rel="stylesheet" href="assets/fx.css">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('fx-anim');
+    setTimeout(function () { if (!window.FX) document.documentElement.classList.remove('fx-anim'); }, 3000);
+  }
+</script>
 </head>
-<body class="font-sans min-h-screen flex flex-col items-center justify-center bg-slate-50 py-8 px-4">
+<body class="font-sans min-h-screen flex flex-col items-center justify-center bg-slate-50 py-8 px-4" data-fx-page="auth">
 
 <!-- TOP MINI NAV -->
-<div class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 px-6 py-3.5 flex items-center justify-between">
+<div data-fx-topbar data-fx-intro class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 px-6 py-3.5 flex items-center justify-between">
   <a href="index.html" class="font-display text-lg text-gray-900">Sangue <span class="text-primary">Herói</span></a>
   <a href="login.html" class="text-sm font-black text-primary hover:underline">Já tenho conta</a>
 </div>
 
-<div class="w-full max-w-xl mt-16">
+<div class="w-full max-w-xl mt-16" data-fx-intro>
   <!-- Header -->
   <div class="text-center mb-8">
-    <h1 class="font-display text-3xl text-gray-900 mb-1">Criar conta</h1>
-    <p class="text-sm font-bold text-gray-400">Junte-se a milhares de heróis que salvam vidas</p>
+    <h1 data-fx-title class="font-display text-3xl text-gray-900 mb-1">Criar conta</h1>
+    <p data-fx-item class="text-sm font-bold text-gray-400">Junte-se a milhares de heróis que salvam vidas</p>
   </div>
 
   <!-- Card -->
   <div class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
-    <form onsubmit="fazerCadastro(event)" class="space-y-5">
+    <form data-fx-form onsubmit="fazerCadastro(event)" class="space-y-5">
 
       <!-- Nome + Sobrenome -->
       <div class="grid grid-cols-2 gap-4">
@@ -296,7 +303,7 @@ function fazerCadastro(e) {
   erroEl.style.display = 'none';
   sfx.save();
   localStorage.setItem('cadastroPendente', JSON.stringify({ nome, sobrenome, email, dataNasc, tipoSanguineo, cpf, senha }));
-  window.location.href = 'onboarding.html';
+  (window.FXgo ? FXgo('onboarding.html') : (window.location.href = 'onboarding.html'));
 }
 
 function mostrarPopupTipo() {
@@ -311,5 +318,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharPopupT
 
 lucide.createIcons();
 </script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/fx.js"></script>
 </body>
 </html>

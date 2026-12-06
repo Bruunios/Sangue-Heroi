@@ -23,15 +23,22 @@ input:focus,select:focus{outline:none}
 @keyframes pop   { 0%{transform:scale(0)} 70%{transform:scale(1.18)} 100%{transform:scale(1)} }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
 </style>
+<link rel="stylesheet" href="assets/fx.css">
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('fx-anim');
+    setTimeout(function () { if (!window.FX) document.documentElement.classList.remove('fx-anim'); }, 3000);
+  }
+</script>
 </head>
-<body class="font-sans min-h-screen" style="background:linear-gradient(135deg,#B71C1C 0%,#D32F2F 55%,#EF5350 100%)">
+<body class="font-sans min-h-screen" style="background:linear-gradient(135deg,#B71C1C 0%,#D32F2F 55%,#EF5350 100%)" data-fx-page="onboarding" data-fx-steps="goTo">
 
 <!-- Decorative circles -->
-<div class="fixed top-0 right-0 w-80 h-80 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.13),transparent);transform:translate(35%,-35%)"></div>
-<div class="fixed bottom-0 left-0 w-64 h-64 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.07),transparent);transform:translate(-35%,35%)"></div>
+<div data-fx-blob class="fixed top-0 right-0 w-80 h-80 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.13),transparent);transform:translate(35%,-35%)"></div>
+<div data-fx-blob class="fixed bottom-0 left-0 w-64 h-64 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(255,255,255,.07),transparent);transform:translate(-35%,35%)"></div>
 
 <!-- NAV -->
-<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
+<nav data-fx-topbar data-fx-intro class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between">
   <a href="index.html" class="flex items-center gap-2">
     <i data-lucide="droplets" class="w-5 h-5 text-white/90"></i>
     <span class="font-display text-lg text-white">Sangue <span class="text-white/60">Herói</span></span>
@@ -40,9 +47,9 @@ input:focus,select:focus{outline:none}
 </nav>
 
 <!-- MAIN -->
-<div class="min-h-screen flex items-center justify-center px-4 py-24">
+<div class="min-h-screen flex items-center justify-center px-4 py-24" data-fx-intro>
   <div class="w-full max-w-md">
-    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div data-fx-card class="bg-white rounded-3xl shadow-2xl overflow-hidden">
 
       <!-- ═══ STEP 1 — BOAS-VINDAS ═══ -->
       <div id="s1">
@@ -426,10 +433,14 @@ function finalizar() {
   cadastrados.push(user);
   localStorage.setItem('usuariosCadastrados', JSON.stringify(cadastrados));
   localStorage.removeItem('cadastroPendente');
-  window.location.href = 'home.html';
+  (window.FXgo ? FXgo('home.html') : (window.location.href = 'home.html'));
 }
 
 lucide.createIcons();
 </script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/SplitText.min.js"></script>
+<script src="assets/fx.js"></script>
 </body>
 </html>

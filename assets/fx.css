@@ -1,0 +1,124 @@
+/* =========================================================
+   Sangue Herói — camada de animações (todas as páginas)
+   ========================================================= */
+:root {
+  --fx-red: #D32F2F;
+  --fx-red-dark: #B71C1C;
+  --fx-red-deep: #7A0E12;
+  --fx-red-light: #EF5350;
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.lenis { scroll-behavior: auto !important; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+::selection { background: var(--fx-red); color: #fff; }
+
+/* ---------- Cortina de transição entre páginas ---------- */
+.fx-curtain {
+  position: fixed; inset: 0; z-index: 10000; pointer-events: none;
+  display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 40%, var(--fx-red) 0%, var(--fx-red-dark) 55%, var(--fx-red-deep) 100%);
+  transform: translateY(100%);
+}
+.fx-curtain.is-covering { transform: translateY(0); }
+.fx-curtain::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12vh;
+  background: var(--fx-red); border-radius: 0 0 50% 50% / 0 0 100% 100%; transform: scaleY(-1); transform-origin: bottom;
+}
+.fx-curtain-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.fx-curtain-drop { width: 74px; height: 92px; filter: drop-shadow(0 18px 30px rgba(0,0,0,.3)); }
+.fx-curtain-ecg { width: 180px; height: 40px; overflow: visible; }
+.fx-curtain-ecg path { fill: none; stroke: rgba(255,255,255,.9); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fx-curtain-name { font-family: 'Fredoka One', cursive; color: #fff; font-size: 20px; letter-spacing: .02em; }
+
+/* ---------- Barra de progresso ---------- */
+.fx-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1200;
+  background: linear-gradient(90deg, var(--fx-red-dark), var(--fx-red), #ff8a80);
+  transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+
+/* ---------- Navbar (landing e documentos) ---------- */
+.fx #nav { transition: box-shadow .4s, background-color .4s, transform .6s var(--fx-ease) !important; }
+.fx #nav.fx-scrolled { background: rgba(255,255,255,.92) !important; box-shadow: 0 10px 30px rgba(183,28,28,.08) !important; }
+.fx #nav.fx-hidden { transform: translateY(-110%); }
+
+/* ---------- Sidebar das páginas internas ---------- */
+.fx aside nav { position: relative; }
+.fx aside nav a { position: relative; z-index: 1; }
+.fx aside nav a.bg-red-50 { background: transparent !important; }
+.fx-side-ind {
+  position: absolute; left: 12px; right: 12px; top: 0; height: 40px; z-index: 0; border-radius: 12px;
+  background: #FEF2F2; pointer-events: none; opacity: 0;
+  transition: transform .5s var(--fx-ease), height .5s var(--fx-ease), opacity .3s, background-color .3s;
+}
+.fx-side-ind::before {
+  content: ''; position: absolute; left: -12px; top: 22%; bottom: 22%; width: 4px; border-radius: 0 4px 4px 0;
+  background: var(--fx-red); transition: opacity .3s;
+}
+.fx-side-ind.is-hover { background: #F9FAFB; }
+.fx-side-ind.is-hover::before { opacity: .25; }
+.fx aside nav a i, .fx aside nav a svg { transition: transform .45s var(--fx-ease); }
+.fx aside nav a:hover svg { transform: translateX(2px) rotate(-8deg) scale(1.12); }
+
+/* ---------- Navegação inferior (celular) ---------- */
+.fx-bnav-ind {
+  position: absolute; top: -1px; height: 3px; border-radius: 0 0 4px 4px; background: var(--fx-red);
+  transition: left .5s var(--fx-ease), width .5s var(--fx-ease); pointer-events: none;
+}
+.fx-bnav-active svg { animation: fxBeat 2.4s ease-in-out infinite; }
+@keyframes fxBeat { 0%, 60%, 100% { transform: scale(1); } 8% { transform: scale(1.18); } 16% { transform: scale(1); } 24% { transform: scale(1.12); } }
+
+/* ---------- Estado inicial (evita "piscar") ---------- */
+.fx-anim [data-fx-intro] { visibility: hidden; }
+
+/* ---------- Títulos divididos ---------- */
+.fx-line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.fx-word { display: inline-block; }
+.fx-in { display: inline-block; }
+
+/* ---------- Brilho que segue o mouse ---------- */
+.fx-glow-layer {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(211,47,47,.12), transparent 60%);
+  opacity: 0; transition: opacity .35s;
+}
+.fx-glow:hover > .fx-glow-layer { opacity: 1; }
+.fx-glow > *:not(.fx-glow-layer) { position: relative; z-index: 1; }
+
+/* ---------- Corações ---------- */
+.fx-heart { position: fixed; z-index: 9000; pointer-events: none; width: 22px; height: 22px; color: var(--fx-red); }
+.fx-heart svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Ondas nos botões ---------- */
+.fx-ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); transform: scale(0); pointer-events: none; animation: fxRipple .7s var(--fx-ease) forwards; }
+@keyframes fxRipple { to { transform: scale(4); opacity: 0; } }
+
+/* ---------- Campos de formulário ---------- */
+.fx input:not([type=checkbox]):not([type=radio]):not([type=file]), .fx select, .fx textarea {
+  transition: border-color .25s, background-color .25s, box-shadow .35s var(--fx-ease) !important;
+}
+.fx input:not([type=checkbox]):not([type=radio]):not([type=file]):focus, .fx select:focus, .fx textarea:focus {
+  outline: none; box-shadow: 0 0 0 4px rgba(211,47,47,.12);
+}
+
+/* ---------- Animações CSS antigas desligadas (o GSAP assume) ---------- */
+.fx-anim .fade-in { opacity: 1; transform: none; transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-curtain { display: none; }
+  .fx-bnav-active svg { animation: none; }
+}
+
+/* Correções no celular */
+.fx main > *, .fx .grid > * { min-width: 0; }
+
+/* Navbar dos documentos no celular (botão não quebra linha) */
+[data-fx-page="doc"] #nav a { white-space: nowrap; }
+@media (max-width: 480px) {
+  [data-fx-page="doc"] #nav > div { padding-left: 16px; padding-right: 16px; }
+  [data-fx-page="doc"] #nav > div > div { gap: 10px; }
+  [data-fx-page="doc"] #nav > div > div > a:first-child { display: none; }
+  [data-fx-page="doc"] #nav a.bg-primary { padding: 9px 14px; }
+}
